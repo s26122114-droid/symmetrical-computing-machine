@@ -8,7 +8,7 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Google Fonts: 可愛圓體 -->
   <link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
-  <!-- SweetAlert2 可愛彈窗提示 -->
+  <!-- SweetAlert2 可愛彈窗 -->
   <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
   <!-- Canvas Confetti 開票撒花特效 -->
   <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
@@ -45,7 +45,6 @@
       background-color: #FFEFF5;
       border-color: #FF85B3;
     }
-    /* 隱藏原生 file input */
     input[type="file"] {
       display: none;
     }
@@ -70,7 +69,7 @@
       </div>
     </div>
 
-    <!-- 隱藏管理員開票彩蛋 (點擊右上角小星星/皇冠) -->
+    <!-- 隱藏管理員開票彩蛋 -->
     <button id="secretAdminBtn" onclick="triggerAdminReveal()" title="管理員彩蛋"
       class="w-10 h-10 rounded-full flex items-center justify-center text-xl opacity-30 hover:opacity-100 transition-opacity select-none">
       👑
@@ -92,7 +91,7 @@
       <!-- 投票題目 -->
       <div>
         <label class="block text-sm font-bold mb-1.5 text-[#7A666C]">✏️ 投票題目</label>
-        <input type="text" id="pollTitle" placeholder="例如：午餐吃哪間？哪件洋裝好看？"
+        <input type="text" id="pollTitle" placeholder="例如：午餐吃哪間？哪件衣服好看？"
           class="w-full px-4 py-3 rounded-2xl border-2 border-[#FFD1E0] focus:border-[#FF7AA8] focus:outline-none bg-[#FFFBFD] font-bold text-[#5A4A4E]" />
       </div>
 
@@ -133,7 +132,7 @@
 
       <!-- 截止時間設定 -->
       <div>
-        <label class="block text-sm font-bold mb-1.5 text-[#7A666C]">⏰ 截止開票時間（可選，預設 10 分鐘後）</label>
+        <label class="block text-sm font-bold mb-1.5 text-[#7A666C]">⏰ 截止開票時間（預設 10 分鐘後）</label>
         <input type="datetime-local" id="pollDeadline"
           class="w-full px-4 py-2.5 rounded-2xl border-2 border-[#FFD1E0] focus:border-[#FF7AA8] focus:outline-none bg-[#FFFBFD] font-bold text-sm text-[#5A4A4E]" />
       </div>
@@ -144,7 +143,7 @@
         <span>✨ 產生專屬投票連結</span>
       </button>
 
-      <!-- 測試用：快速輸入單號區 (方便在 CodePen 測試切換不同投票) -->
+      <!-- CodePen 測試專用：快速輸入單號區 -->
       <div class="pt-3 border-t-2 border-dashed border-[#FFE3EC] text-center">
         <p class="text-xs text-[#9E8A90] mb-1.5">已有投票編號？直接輸入測試：</p>
         <div class="flex gap-2">
@@ -248,14 +247,11 @@
     let base64B = "";
     let currentPollId = "";
     let countdownInterval = null;
-    let currentPollData = null;
 
     // ==================== 初始化 ====================
     window.addEventListener("DOMContentLoaded", () => {
-      // 設定預設截止時間為「現在 + 10 分鐘」
       setDefaultDeadline();
 
-      // 檢查網址是否有 ?poll=P... 參數
       const urlParams = new URLSearchParams(window.location.search);
       const pollParam = urlParams.get("poll");
 
@@ -266,7 +262,6 @@
 
     function setDefaultDeadline() {
       const now = new Date(Date.now() + 10 * 60 * 1000);
-      // 轉換為本地 YYYY-MM-DDTHH:mm 格式
       const offset = now.getTimezoneOffset() * 60000;
       const localISOTime = new Date(now - offset).toISOString().slice(0, 16);
       document.getElementById("pollDeadline").value = localISOTime;
@@ -282,19 +277,16 @@
         const img = new Image();
         img.onload = function () {
           const canvas = document.createElement("canvas");
-          const TARGET_SIZE = 800; // 輸出 800x800 正方形
+          const TARGET_SIZE = 800;
           canvas.width = TARGET_SIZE;
           canvas.height = TARGET_SIZE;
           const ctx = canvas.getContext("2d");
 
-          // 計算置中 1:1 裁切區域
           const minSide = Math.min(img.width, img.height);
           const sx = (img.width - minSide) / 2;
           const sy = (img.height - minSide) / 2;
 
           ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, TARGET_SIZE, TARGET_SIZE);
-
-          // 轉為 JPEG 壓縮 (品質 0.8)
           const compressedBase64 = canvas.toDataURL("image/jpeg", 0.8);
 
           if (side === "A") {
@@ -326,7 +318,6 @@
         return Swal.fire({ icon: "warning", title: "照片還沒拍齊喔！", text: "請拍攝或選擇 A 與 B 兩張照片", confirmButtonColor: "#FF7AA8" });
       }
 
-      // 產生專屬編號 P + 時間戳
       const pollId = "P" + Date.now().toString().slice(-8);
       const deadlineISO = deadlineInput ? new Date(deadlineInput).toISOString() : "";
 
@@ -338,7 +329,6 @@
       });
 
       try {
-        // 注意：GAS Web App POST 建議使用 text/plain 避免 CORS preflight 問題
         const response = await fetch(GAS_API_URL, {
           method: "POST",
           headers: { "Content-Type": "text/plain;charset=utf-8" },
@@ -355,14 +345,11 @@
         const result = await response.json();
         if (result.success) {
           Swal.close();
-          // 更新網址參數（支援 GitHub Pages 與 CodePen iframe）
           try {
             const newUrl = new URL(window.location.href);
             newUrl.searchParams.set("poll", pollId);
             window.history.pushState({}, "", newUrl);
-          } catch (err) {
-            console.log("Sandbox iframe 略過 pushState");
-          }
+          } catch (err) {}
 
           enterVoteMode(pollId);
           Swal.fire({
@@ -403,7 +390,6 @@
           return;
         }
 
-        currentPollData = data;
         renderPollUI(data);
       } catch (err) {
         Swal.fire({ icon: "error", title: "讀取失敗", text: "請檢查網路或 GAS 部署權限", confirmButtonColor: "#FF7AA8" });
@@ -420,13 +406,11 @@
       const isExpired = deadlineDate && now >= deadlineDate;
       const isRevealed = data.status === "revealed" || isExpired;
 
-      // 清除舊計時器
       if (countdownInterval) clearInterval(countdownInterval);
 
       if (isRevealed) {
         showRevealedResults(data);
       } else {
-        // 尚在投票中
         document.getElementById("statusBadge").textContent = "🔥 投票進行中";
         document.getElementById("statusBadge").className = "text-xs font-black px-2.5 py-1 rounded-full bg-[#FF7AA8] text-white";
         document.getElementById("resultBoxA").classList.add("hidden");
@@ -434,7 +418,6 @@
         document.getElementById("winnerCrownA").classList.add("hidden");
         document.getElementById("winnerCrownB").classList.add("hidden");
 
-        // 檢查本機是否已投過票
         const hasVoted = localStorage.getItem("voted_" + data.id);
         if (hasVoted) {
           document.getElementById("voteBtnA").classList.add("hidden");
@@ -447,7 +430,6 @@
           document.getElementById("votedNotice").classList.add("hidden");
         }
 
-        // 啟動倒數計時
         if (deadlineDate) {
           updateCountdown(deadlineDate, data);
           countdownInterval = setInterval(() => updateCountdown(deadlineDate, data), 1000);
@@ -462,7 +444,6 @@
       if (diff <= 0) {
         clearInterval(countdownInterval);
         document.getElementById("countdownTimer").textContent = "00:00:00";
-        // 時間一到自動重新抓取最新票數並開票
         fetchPollData(data.id);
         return;
       }
@@ -541,11 +522,9 @@
         document.getElementById("barB").style.width = `${pctB}%`;
       }, 100);
 
-      // 勝出皇冠標記
       document.getElementById("winnerCrownA").classList.toggle("hidden", !(vA > vB));
       document.getElementById("winnerCrownB").classList.toggle("hidden", !(vB > vA));
 
-      // 撒花特效
       if (typeof confetti === "function") {
         confetti({ particleCount: 70, spread: 60, origin: { y: 0.6 } });
       }
@@ -599,7 +578,6 @@
     // ==================== 7. 分享連結與返回建立 ====================
     function copyShareLink() {
       let shareUrl = window.location.href;
-      // 若在 CodePen 環境測試，組合帶有 ?poll= 的完整網址
       if (!shareUrl.includes("poll=")) {
         const base = shareUrl.split("?")[0];
         shareUrl = `${base}?poll=${currentPollId}`;
