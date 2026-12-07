@@ -14,22 +14,22 @@
         extend: {
           colors: {
             klee: {
-              red: '#E53935',       /* 可莉帽子與外套的烈焰紅 */
-              crimson: '#C62828',   /* 深紅滾邊 */
-              orange: '#FF7043',    /* 蹦蹦炸彈火花橘 */
-              gold: '#FFCA28',      /* 四葉草與徽章金 */
-              clover: '#66BB6A',    /* 幸運四葉草綠 */
-              cream: '#FFF8F2',     /* 嘟嘟可暖奶白背景 */
-              brown: '#5D4037',     /* 背包與皮靴深棕 */
-              peach: '#FFCCBC',     /* 柔霧暖橘 */
+              red: '#D9534F',       /* 水彩暖紅（配合可莉帽子與外套） */
+              crimson: '#B53834',   /* 深紅描邊色 */
+              orange: '#F08060',    /* 柔霧珊瑚橘 */
+              gold: '#F5C26B',      /* 暖陽徽章金 */
+              clover: '#7BC47F',    /* 柔和四葉草綠 */
+              cream: '#FFF9F5',     /* 水彩畫紙奶白背景 */
+              brown: '#6D4C41',     /* 溫柔咖啡棕文字 */
+              peach: '#FADBD8',     /* 腮紅粉橘 */
             }
           },
           fontFamily: {
             cute: ['"Mochiy Pop One"', '"Fredoka"', '"Noto Sans TC"', 'sans-serif'],
           },
           boxShadow: {
-            'clay': '8px 8px 18px #ead5c5, -8px -8px 18px #ffffff, inset 2px 2px 4px rgba(255,255,255,0.85)',
-            'clay-active': '12px 12px 22px #dfc3af, -8px -8px 18px #ffffff, inset 3px 3px 6px rgba(255,255,255,0.9)',
+            'clay': '8px 8px 18px #ecd9d2, -8px -8px 18px #ffffff, inset 2px 2px 4px rgba(255,255,255,0.85)',
+            'clay-active': '12px 12px 22px #e2c7bd, -8px -8px 18px #ffffff, inset 3px 3px 6px rgba(255,255,255,0.9)',
           }
         }
       }
@@ -38,11 +38,11 @@
 
   <style>
     body {
-      background-color: #FFF8F2;
-      background-image: radial-gradient(#FFCCBC 1px, transparent 1px);
+      background-color: #FFF9F5;
+      background-image: radial-gradient(#FADBD8 1.2px, transparent 1.2px);
       background-size: 24px 24px;
       font-family: 'Fredoka', 'Noto Sans TC', sans-serif;
-      color: #5D4037;
+      color: #6D4C41;
       overflow-x: hidden;
     }
 
@@ -62,21 +62,21 @@
       position: absolute;
       bottom: -80px;
       font-size: 20px;
-      opacity: 0.75;
-      animation: floatEmber 11s infinite linear;
+      opacity: 0.7;
+      animation: floatEmber 12s infinite linear;
     }
 
-    .ember:nth-child(2n) { animation-duration: 14s; animation-delay: 2s; font-size: 24px; }
-    .ember:nth-child(3n) { animation-duration: 9s; animation-delay: 4s; font-size: 16px; }
-    .ember:nth-child(4n) { animation-duration: 16s; animation-delay: 1s; font-size: 22px; }
+    .ember:nth-child(2n) { animation-duration: 15s; animation-delay: 2s; font-size: 23px; }
+    .ember:nth-child(3n) { animation-duration: 10s; animation-delay: 4s; font-size: 16px; }
+    .ember:nth-child(4n) { animation-duration: 17s; animation-delay: 1s; font-size: 21px; }
 
     @keyframes floatEmber {
       0% {
         transform: translateY(0) rotate(0deg) scale(0.9);
-        opacity: 0.85;
+        opacity: 0.8;
       }
       100% {
-        transform: translateY(-115vh) rotate(360deg) scale(1.2);
+        transform: translateY(-115vh) rotate(360deg) scale(1.15);
         opacity: 0;
       }
     }
@@ -84,9 +84,9 @@
     /* Q 彈蹦蹦炸彈果凍動畫 */
     @keyframes jumpyBomb {
       0% { transform: scale(1, 1); }
-      30% { transform: scale(1.14, 0.86); }
-      45% { transform: scale(0.92, 1.08); }
-      60% { transform: scale(1.04, 0.96); }
+      30% { transform: scale(1.12, 0.88); }
+      45% { transform: scale(0.94, 1.06); }
+      60% { transform: scale(1.03, 0.97); }
       100% { transform: scale(1, 1); }
     }
 
@@ -97,7 +97,7 @@
     /* 浮動四葉草與火花動畫 */
     @keyframes floatSparkle {
       0%, 100% { transform: translateY(0px) rotate(-6deg); }
-      50% { transform: translateY(-8px) rotate(12deg); }
+      50% { transform: translateY(-7px) rotate(12deg); }
     }
 
     .sparkle-anim {
@@ -108,7 +108,7 @@
     .klee-card {
       background: rgba(255, 255, 255, 0.96);
       border-radius: 28px;
-      border: 4px solid #FFE0D6;
+      border: 4px solid #FDE6E2;
     }
 
     /* 點擊噴出蹦蹦炸彈火花特效 */
@@ -127,13 +127,13 @@
 </head>
 <body class="min-h-screen py-8 px-4 sm:px-6 lg:px-8 flex flex-col items-center justify-between select-none">
 
-  <!-- 背景飄浮元素：四葉草、小火焰與星星 -->
+  <!-- 背景飄浮元素 -->
   <div class="bg-embers">
     <div class="ember left-[8%]">🍀</div>
-    <div class="ember left-[22%]">🔥</div>
+    <div class="ember left-[22%]">🌸</div>
     <div class="ember left-[38%]">✨</div>
     <div class="ember left-[55%]">🍀</div>
-    <div class="ember left-[72%]">💥</div>
+    <div class="ember left-[72%]">💣</div>
     <div class="ember left-[88%]">⭐</div>
     <div class="ember left-[94%]">🍀</div>
   </div>
@@ -142,42 +142,19 @@
     
     <!-- 頂部可莉專屬個人資料卡片 -->
     <header class="klee-card shadow-clay w-full p-6 sm:p-8 mb-8 text-center relative overflow-hidden flex flex-col items-center">
-      <!-- 裝飾烈焰與四葉草光暈 -->
-      <div class="absolute -top-8 -left-8 w-24 h-24 bg-klee-red/20 rounded-full blur-md"></div>
-      <div class="absolute -bottom-8 -right-8 w-28 h-28 bg-klee-orange/25 rounded-full blur-md"></div>
+      <!-- 裝飾柔霧光暈 -->
+      <div class="absolute -top-8 -left-8 w-24 h-24 bg-klee-red/15 rounded-full blur-md"></div>
+      <div class="absolute -bottom-8 -right-8 w-28 h-28 bg-klee-orange/20 rounded-full blur-md"></div>
 
-      <!-- 嘟嘟可 & 可莉主題大頭貼 -->
+      <!-- 可莉水彩大頭貼 -->
       <div class="relative mb-4 group cursor-pointer">
         <div class="absolute -top-3 -left-4 text-2xl sparkle-anim">🍀</div>
         <div class="absolute -top-2 -right-4 text-2xl sparkle-anim" style="animation-delay: 0.6s;">🔥</div>
         <div class="absolute -bottom-1 -left-3 text-xl sparkle-anim" style="animation-delay: 1.2s;">💣</div>
 
-        <div class="w-28 h-28 sm:w-32 sm:h-32 rounded-full border-4 border-klee-red shadow-lg overflow-hidden bg-gradient-to-b from-red-100 to-amber-50 flex items-center justify-center transform group-hover:scale-105 transition-transform duration-300">
-          <!-- 可愛嘟嘟可毛絨絨頭像 SVG（也可隨時替換為可莉圖片連結） -->
-          <svg viewBox="0 0 200 200" class="w-full h-full">
-            <rect width="200" height="200" fill="#FFE8E0"/>
-            <!-- 嘟嘟可垂耳 -->
-            <ellipse cx="46" cy="115" rx="20" ry="44" transform="rotate(18 46 115)" fill="#FFFFFF" stroke="#E53935" stroke-width="5"/>
-            <ellipse cx="154" cy="115" rx="20" ry="44" transform="rotate(-18 154 115)" fill="#FFFFFF" stroke="#E53935" stroke-width="5"/>
-            <!-- 嘟嘟可頭型 -->
-            <circle cx="100" cy="108" r="54" fill="#FFFFFF" stroke="#E53935" stroke-width="5"/>
-            <!-- 紅色小領巾與四葉草飾品 -->
-            <path d="M58 148 Q100 172 142 148 L134 168 Q100 184 66 168 Z" fill="#E53935"/>
-            <circle cx="100" cy="162" r="9" fill="#FFCA28" stroke="#5D4037" stroke-width="2.5"/>
-            <!-- 呆萌表情 -->
-            <circle cx="80" cy="104" r="6" fill="#5D4037"/>
-            <circle cx="120" cy="104" r="6" fill="#5D4037"/>
-            <circle cx="82" cy="102" r="2" fill="#FFFFFF"/>
-            <circle cx="122" cy="102" r="2" fill="#FFFFFF"/>
-            <!-- 腮紅 -->
-            <ellipse cx="67" cy="116" rx="8" ry="5" fill="#FF8A80" opacity="0.7"/>
-            <ellipse cx="133" cy="116" rx="8" ry="5" fill="#FF8A80" opacity="0.7"/>
-            <!-- 嘴巴 -->
-            <path d="M92 117 Q100 125 108 117" fill="none" stroke="#5D4037" stroke-width="3.5" stroke-linecap="round"/>
-            <!-- 可莉小紅帽邊緣裝飾 -->
-            <path d="M52 78 Q100 42 148 78 Q125 68 100 72 Q75 68 52 78 Z" fill="#E53935"/>
-            <circle cx="100" cy="54" r="10" fill="#FFF8F2" stroke="#E53935" stroke-width="3"/>
-          </svg>
+        <div class="w-28 h-28 sm:w-32 sm:h-32 rounded-full border-4 border-klee-red shadow-lg overflow-hidden bg-red-50 flex items-center justify-center transform group-hover:scale-105 transition-transform duration-300">
+          <!-- 請將你的可莉圖片存成 klee.jpg 放在同一資料夾 -->
+          <img src="klee.jpg" alt="可莉大頭貼" class="w-full h-full object-cover">
         </div>
 
         <span class="absolute -bottom-1 right-0 bg-gradient-to-r from-klee-red to-klee-orange text-white text-xs font-bold px-3 py-0.5 rounded-full border-2 border-white shadow">
@@ -190,12 +167,12 @@
         <span>可莉的前端炸彈修練之旅</span>
         <span class="text-klee-clover animate-bounce">🍀</span>
       </h1>
-      <p class="text-klee-brown font-bold text-xs sm:text-sm max-w-lg bg-red-50/90 px-4 py-1.5 rounded-full border-2 border-red-200">
+      <p class="text-klee-brown font-bold text-xs sm:text-sm max-w-lg bg-red-50/90 px-4 py-1.5 rounded-full border-2 border-red-200/80">
         💣「嗒嗒嗒～全數通關啦！琴團長今天應該不會關可莉禁閉室了吧？」💥
       </p>
 
       <!-- 闖關進度條 -->
-      <div class="w-full max-w-md mt-6 bg-amber-50/90 p-3.5 rounded-2xl border-2 border-red-200">
+      <div class="w-full max-w-md mt-6 bg-orange-50/80 p-3.5 rounded-2xl border-2 border-red-200/80">
         <div class="flex justify-between items-center mb-2 px-1">
           <span class="text-xs sm:text-sm font-bold text-klee-brown flex items-center gap-1.5">
             <span class="text-base">🎒</span> 嘟嘟可冒險進度
@@ -246,12 +223,11 @@
       { week: 16, title: "終極大魔王", icon: "🏰", badgeEmoji: "👑", desc: "火花騎士的最終畢業超級大煙火秀！" }
     ];
 
-    /* 可莉角色專屬色系循環：烈焰紅、火花橘、幸運金、四葉草綠、嘟嘟可暖棕 */
     const themes = [
-      { border: "border-red-300", badge: "bg-klee-red text-white", iconBg: "bg-red-100 text-klee-red", weekText: "text-klee-red", hoverText: "group-hover:text-klee-red", linkText: "text-klee-red" },
-      { border: "border-orange-300", badge: "bg-klee-orange text-white", iconBg: "bg-orange-100 text-orange-600", weekText: "text-orange-500", hoverText: "group-hover:text-orange-600", linkText: "text-orange-600" },
-      { border: "border-amber-300", badge: "bg-klee-gold text-klee-brown", iconBg: "bg-amber-100 text-amber-600", weekText: "text-amber-600", hoverText: "group-hover:text-amber-700", linkText: "text-amber-600" },
-      { border: "border-emerald-300", badge: "bg-klee-clover text-white", iconBg: "bg-emerald-100 text-emerald-600", weekText: "text-emerald-600", hoverText: "group-hover:text-emerald-700", linkText: "text-emerald-600" }
+      { border: "border-red-200", badge: "bg-klee-red text-white", iconBg: "bg-red-100/80 text-klee-red", weekText: "text-klee-red", hoverText: "group-hover:text-klee-red", linkText: "text-klee-red" },
+      { border: "border-orange-200", badge: "bg-klee-orange text-white", iconBg: "bg-orange-100/80 text-orange-600", weekText: "text-orange-500", hoverText: "group-hover:text-orange-600", linkText: "text-orange-600" },
+      { border: "border-amber-200", badge: "bg-klee-gold text-klee-brown", iconBg: "bg-amber-100/80 text-amber-600", weekText: "text-amber-600", hoverText: "group-hover:text-amber-700", linkText: "text-amber-600" },
+      { border: "border-emerald-200", badge: "bg-klee-clover text-white", iconBg: "bg-emerald-100/80 text-emerald-600", weekText: "text-emerald-600", hoverText: "group-hover:text-emerald-700", linkText: "text-emerald-600" }
     ];
 
     const grid = document.getElementById('levels-grid');
@@ -273,7 +249,7 @@
             </div>
           </div>
           <p class="text-xs text-stone-500 mb-4 line-clamp-1">${item.desc}</p>
-          <div class="flex justify-between items-center pt-2 border-t border-red-100">
+          <div class="flex justify-between items-center pt-2 border-t border-red-100/70">
             <span class="text-xs font-bold ${t.linkText} flex items-center gap-1">
               出發冒險 <i class="fa-solid fa-fire text-[10px] group-hover:translate-x-1 transition-transform"></i>
             </span>
@@ -283,7 +259,6 @@
       `;
     }).join('');
 
-    // 點擊關卡時噴出蹦蹦炸彈火花與四葉草特效
     function createSparkles(e) {
       const sparkles = ['💣', '💥', '🍀', '🔥', '✨'];
       for (let i = 0; i < 7; i++) {
