@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>可莉的前端炸彈修練之旅 🍀</title>
+  <title>小兔子的前端胡蘿蔔修練之旅 🐰</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&family=Mochiy+Pop+One&family=Noto+Sans+TC:wght@400;700;900&display=swap" rel="stylesheet">
@@ -13,23 +13,23 @@
       theme: {
         extend: {
           colors: {
-            klee: {
-              red: '#D9534F',       /* 水彩暖紅（配合可莉帽子與外套） */
-              crimson: '#B53834',   /* 深紅描邊色 */
-              orange: '#F08060',    /* 柔霧珊瑚橘 */
-              gold: '#F5C26B',      /* 暖陽徽章金 */
-              clover: '#7BC47F',    /* 柔和四葉草綠 */
-              cream: '#FFF9F5',     /* 水彩畫紙奶白背景 */
-              brown: '#6D4C41',     /* 溫柔咖啡棕文字 */
-              peach: '#FADBD8',     /* 腮紅粉橘 */
+            bunny: {
+              pink: '#FF8FA3',       /* 兔耳草莓粉 */
+              rose: '#E66781',       /* 暖玫瑰邊框色 */
+              carrot: '#FF9F43',     /* 脆甜胡蘿蔔橘 */
+              cream: '#FFFDF9',      /* 蓬鬆白兔毛奶白背景 */
+              cocoa: '#6B5258',      /* 溫柔可可棕文字 */
+              blush: '#FFE5EC',      /* 害羞腮紅淡粉 */
+              mint: '#88D498',       /* 草原嫩葉綠 */
+              lavender: '#B8A9FF',   /* 夢幻紫羅蘭 */
             }
           },
           fontFamily: {
             cute: ['"Mochiy Pop One"', '"Fredoka"', '"Noto Sans TC"', 'sans-serif'],
           },
           boxShadow: {
-            'clay': '8px 8px 18px #ecd9d2, -8px -8px 18px #ffffff, inset 2px 2px 4px rgba(255,255,255,0.85)',
-            'clay-active': '12px 12px 22px #e2c7bd, -8px -8px 18px #ffffff, inset 3px 3px 6px rgba(255,255,255,0.9)',
+            'fluffy': '8px 8px 18px #f2dce2, -8px -8px 18px #ffffff, inset 2px 2px 5px rgba(255,255,255,0.9)',
+            'fluffy-active': '12px 12px 22px #ebd0d8, -8px -8px 18px #ffffff, inset 3px 3px 6px rgba(255,255,255,0.95)',
           }
         }
       }
@@ -38,16 +38,16 @@
 
   <style>
     body {
-      background-color: #FFF9F5;
-      background-image: radial-gradient(#FADBD8 1.2px, transparent 1.2px);
+      background-color: #FFFDF9;
+      background-image: radial-gradient(#FFD6E0 1.4px, transparent 1.4px);
       background-size: 24px 24px;
       font-family: 'Fredoka', 'Noto Sans TC', sans-serif;
-      color: #6D4C41;
+      color: #6B5258;
       overflow-x: hidden;
     }
 
-    /* 飄浮火星與四葉草背景 */
-    .bg-embers {
+    /* 飄浮胡蘿蔔與小花背景 */
+    .bg-floaters {
       position: fixed;
       top: 0;
       left: 0;
@@ -58,22 +58,22 @@
       overflow: hidden;
     }
 
-    .ember {
+    .floater {
       position: absolute;
       bottom: -80px;
       font-size: 20px;
-      opacity: 0.7;
-      animation: floatEmber 12s infinite linear;
+      opacity: 0.75;
+      animation: floatUp 13s infinite linear;
     }
 
-    .ember:nth-child(2n) { animation-duration: 15s; animation-delay: 2s; font-size: 23px; }
-    .ember:nth-child(3n) { animation-duration: 10s; animation-delay: 4s; font-size: 16px; }
-    .ember:nth-child(4n) { animation-duration: 17s; animation-delay: 1s; font-size: 21px; }
+    .floater:nth-child(2n) { animation-duration: 16s; animation-delay: 2s; font-size: 23px; }
+    .floater:nth-child(3n) { animation-duration: 11s; animation-delay: 4s; font-size: 17px; }
+    .floater:nth-child(4n) { animation-duration: 18s; animation-delay: 1s; font-size: 21px; }
 
-    @keyframes floatEmber {
+    @keyframes floatUp {
       0% {
         transform: translateY(0) rotate(0deg) scale(0.9);
-        opacity: 0.8;
+        opacity: 0.85;
       }
       100% {
         transform: translateY(-115vh) rotate(360deg) scale(1.15);
@@ -81,37 +81,37 @@
       }
     }
 
-    /* Q 彈蹦蹦炸彈果凍動畫 */
-    @keyframes jumpyBomb {
-      0% { transform: scale(1, 1); }
-      30% { transform: scale(1.12, 0.88); }
-      45% { transform: scale(0.94, 1.06); }
-      60% { transform: scale(1.03, 0.97); }
-      100% { transform: scale(1, 1); }
+    /* Q 彈兔子跳躍麻糬動畫 */
+    @keyframes bunnyHop {
+      0% { transform: scale(1, 1) translateY(0); }
+      25% { transform: scale(1.08, 0.9) translateY(2px); }
+      50% { transform: scale(0.95, 1.07) translateY(-8px); }
+      75% { transform: scale(1.03, 0.97) translateY(0); }
+      100% { transform: scale(1, 1) translateY(0); }
     }
 
-    .jelly-hover:hover {
-      animation: jumpyBomb 0.65s ease-in-out;
+    .hop-hover:hover {
+      animation: bunnyHop 0.65s ease-in-out;
     }
 
-    /* 浮動四葉草與火花動畫 */
-    @keyframes floatSparkle {
-      0%, 100% { transform: translateY(0px) rotate(-6deg); }
-      50% { transform: translateY(-7px) rotate(12deg); }
+    /* 兔耳朵輕輕搖晃動畫 */
+    @keyframes earWiggle {
+      0%, 100% { transform: rotate(-6deg); }
+      50% { transform: rotate(8deg); }
     }
 
-    .sparkle-anim {
-      animation: floatSparkle 2.4s ease-in-out infinite;
+    .ear-anim {
+      animation: earWiggle 2.2s ease-in-out infinite;
     }
 
-    /* 騎士團暖白卡片 */
-    .klee-card {
+    /* 軟綿綿兔窩卡片 */
+    .bunny-card {
       background: rgba(255, 255, 255, 0.96);
-      border-radius: 28px;
-      border: 4px solid #FDE6E2;
+      border-radius: 30px;
+      border: 4px solid #FFE5EC;
     }
 
-    /* 點擊噴出蹦蹦炸彈火花特效 */
+    /* 點擊噴出愛心與胡蘿蔔特效 */
     .sparkle-particle {
       position: absolute;
       pointer-events: none;
@@ -128,63 +128,72 @@
 <body class="min-h-screen py-8 px-4 sm:px-6 lg:px-8 flex flex-col items-center justify-between select-none">
 
   <!-- 背景飄浮元素 -->
-  <div class="bg-embers">
-    <div class="ember left-[8%]">🍀</div>
-    <div class="ember left-[22%]">🌸</div>
-    <div class="ember left-[38%]">✨</div>
-    <div class="ember left-[55%]">🍀</div>
-    <div class="ember left-[72%]">💣</div>
-    <div class="ember left-[88%]">⭐</div>
-    <div class="ember left-[94%]">🍀</div>
+  <div class="bg-floaters">
+    <div class="floater left-[8%]">🥕</div>
+    <div class="floater left-[22%]">🌸</div>
+    <div class="floater left-[38%]">🐾</div>
+    <div class="floater left-[55%]">🐰</div>
+    <div class="floater left-[72%]">🍓</div>
+    <div class="floater left-[88%]">✨</div>
+    <div class="floater left-[94%]">🥕</div>
   </div>
 
   <main class="w-full max-w-5xl flex flex-col items-center">
     
-    <!-- 頂部可莉專屬個人資料卡片 -->
-    <header class="klee-card shadow-clay w-full p-6 sm:p-8 mb-8 text-center relative overflow-hidden flex flex-col items-center">
+    <!-- 頂部兔子專屬個人資料卡片 -->
+    <header class="bunny-card shadow-fluffy w-full p-6 sm:p-8 mb-8 text-center relative overflow-hidden flex flex-col items-center">
       <!-- 裝飾柔霧光暈 -->
-      <div class="absolute -top-8 -left-8 w-24 h-24 bg-klee-red/15 rounded-full blur-md"></div>
-      <div class="absolute -bottom-8 -right-8 w-28 h-28 bg-klee-orange/20 rounded-full blur-md"></div>
+      <div class="absolute -top-8 -left-8 w-24 h-24 bg-bunny-pink/20 rounded-full blur-md"></div>
+      <div class="absolute -bottom-8 -right-8 w-28 h-28 bg-bunny-carrot/20 rounded-full blur-md"></div>
 
-      <!-- 可莉水彩大頭貼 -->
-      <div class="relative mb-4 group cursor-pointer">
-        <div class="absolute -top-3 -left-4 text-2xl sparkle-anim">🍀</div>
-        <div class="absolute -top-2 -right-4 text-2xl sparkle-anim" style="animation-delay: 0.6s;">🔥</div>
-        <div class="absolute -bottom-1 -left-3 text-xl sparkle-anim" style="animation-delay: 1.2s;">💣</div>
-
-        <div class="w-28 h-28 sm:w-32 sm:h-32 rounded-full border-4 border-klee-red shadow-lg overflow-hidden bg-red-50 flex items-center justify-center transform group-hover:scale-105 transition-transform duration-300">
-          <!-- 請將你的可莉圖片存成 klee.jpg 放在同一資料夾 -->
-          <img src="klee.jpg" alt="可莉大頭貼" class="w-full h-full object-cover">
+      <!-- 可愛兔耳造型大頭貼 -->
+      <div class="relative mb-4 mt-4 group cursor-pointer">
+        <!-- 雙側立體長兔耳 -->
+        <div class="absolute -top-7 left-5 w-6 h-12 bg-white border-4 border-bunny-pink rounded-full -rotate-12 flex items-center justify-center shadow-sm">
+          <div class="w-2.5 h-7 bg-bunny-blush rounded-full"></div>
+        </div>
+        <div class="absolute -top-7 right-5 w-6 h-12 bg-white border-4 border-bunny-pink rounded-full rotate-12 flex items-center justify-center shadow-sm">
+          <div class="w-2.5 h-7 bg-bunny-blush rounded-full"></div>
         </div>
 
-        <span class="absolute -bottom-1 right-0 bg-gradient-to-r from-klee-red to-klee-orange text-white text-xs font-bold px-3 py-0.5 rounded-full border-2 border-white shadow">
-          火花騎士 MAX 🔥
+        <div class="absolute -top-3 -left-5 text-2xl ear-anim">🥕</div>
+        <div class="absolute -top-2 -right-5 text-2xl ear-anim" style="animation-delay: 0.6s;">🌸</div>
+        <div class="absolute -bottom-1 -left-4 text-xl ear-anim" style="animation-delay: 1.2s;">🐾</div>
+
+        <div class="relative z-10 w-28 h-28 sm:w-32 sm:h-32 rounded-full border-4 border-bunny-pink shadow-lg overflow-hidden bg-pink-50 flex items-center justify-center transform group-hover:scale-105 transition-transform duration-300">
+          <!-- 請將你的兔子頭像存成 bunny.jpg 放在同一資料夾，若無圖片會自動顯示預設可愛兔子符號 -->
+          <img src="bunny.jpg" alt="兔子大頭貼" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" class="w-full h-full object-cover">
+          <div style="display:none;" class="w-full h-full items-center justify-center text-6xl bg-pink-50">🐰</div>
+        </div>
+
+        <span class="relative z-20 -mt-3 inline-block bg-gradient-to-r from-bunny-pink to-bunny-carrot text-white text-xs font-bold px-3.5 py-0.5 rounded-full border-2 border-white shadow">
+          胡蘿蔔見習生 MAX 🥕
         </span>
       </div>
 
-      <!-- 標題與可莉語錄簡介 -->
-      <h1 class="text-2xl sm:text-4xl font-extrabold text-klee-red tracking-wide font-cute mb-2 flex items-center justify-center gap-2 drop-shadow-sm">
-        <span>可莉的前端炸彈修練之旅</span>
-        <span class="text-klee-clover animate-bounce">🍀</span>
+      <!-- 標題與兔子語錄簡介 -->
+      <h1 class="text-2xl sm:text-4xl font-extrabold text-bunny-rose tracking-wide font-cute mb-2 flex items-center justify-center gap-2 drop-shadow-sm">
+        <span>小兔子的前端胡蘿蔔修練之旅</span>
+        <span class="animate-bounce">🐰</span>
       </h1>
-      <p class="text-klee-brown font-bold text-xs sm:text-sm max-w-lg bg-red-50/90 px-4 py-1.5 rounded-full border-2 border-red-200/80">
-        💣「嗒嗒嗒～全數通關啦！琴團長今天應該不會關可莉禁閉室了吧？」💥
+      <p class="text-bunny-cocoa font-bold text-xs sm:text-sm max-w-lg bg-pink-50/90 px-4 py-1.5 rounded-full border-2 border-pink-200/80">
+        🥕「蹦蹦跳～16 關全數採收完畢！今天可以大口吃脆甜胡蘿蔔蛋糕囉～」🍰
       </p>
 
       <!-- 闖關進度條 -->
-      <div class="w-full max-w-md mt-6 bg-orange-50/80 p-3.5 rounded-2xl border-2 border-red-200/80">
+      <div class="w-full max-w-md mt-6 bg-pink-50/70 p-3.5 rounded-2xl border-2 border-pink-200/80">
         <div class="flex justify-between items-center mb-2 px-1">
-          <span class="text-xs sm:text-sm font-bold text-klee-brown flex items-center gap-1.5">
-            <span class="text-base">🎒</span> 嘟嘟可冒險進度
+          <span class="text-xs sm:text-sm font-bold text-bunny-cocoa flex items-center gap-1.5">
+            <span class="text-base">🧺</span> 胡蘿蔔籃子收集進度
           </span>
-          <span class="text-xs sm:text-sm font-bold text-white bg-klee-red px-3 py-0.5 rounded-full shadow-sm">
-            16 / 16 關 🍀
+          <span class="text-xs sm:text-sm font-bold text-white bg-bunny-pink px-3 py-0.5 rounded-full shadow-sm">
+            16 / 16 關 🥕
           </span>
         </div>
-        <!-- 烈焰漸層進度條 -->
-        <div class="w-full h-4 bg-red-100 rounded-full overflow-hidden p-0.5 shadow-inner">
-          <div class="h-full bg-gradient-to-r from-klee-red via-klee-orange to-klee-gold rounded-full transition-all duration-1000 ease-out relative" style="width: 100%;">
-            <div class="absolute right-0 top-0 bottom-0 w-2.5 bg-white/60 rounded-full"></div>
+        <!-- 草莓胡蘿蔔漸層進度條 -->
+        <div class="w-full h-4 bg-pink-100 rounded-full overflow-hidden p-0.5 shadow-inner">
+          <div class="h-full bg-gradient-to-r from-bunny-pink via-rose-400 to-bunny-carrot rounded-full transition-all duration-1000 ease-out relative" style="width: 100%;">
+            <div class="absolute right-0 top-0 bottom-0 w-2.5 bg-white/70 rounded-full"></div>
           </div>
         </div>
       </div>
@@ -196,38 +205,38 @@
     </section>
   </main>
 
-  <footer class="mt-12 text-center text-klee-brown/70 text-xs sm:text-sm font-bold flex flex-col items-center gap-1">
+  <footer class="mt-12 text-center text-bunny-cocoa/70 text-xs sm:text-sm font-bold flex flex-col items-center gap-1">
     <p class="flex items-center gap-1.5">
-      Made with <span class="text-klee-red animate-pulse">💣</span> 蹦蹦炸彈 &amp; 嘟嘟可 🍀
+      Made with <span class="text-bunny-pink animate-pulse">🐰</span> 軟綿綿兔耳 &amp; 脆甜胡蘿蔔 🥕
     </p>
-    <p class="text-klee-brown/45 text-xs">© 2026 西風騎士團・火花騎士可莉修練日記 All Rights Reserved.</p>
+    <p class="text-bunny-cocoa/45 text-xs">© 2026 草莓兔兔森林・前端修練日記 All Rights Reserved.</p>
   </footer>
 
   <script>
     const levels = [
-      { week: 1, title: "數位名片", icon: "🪪", badgeEmoji: "🍀", desc: "西風騎士團火花騎士・可莉報到！" },
-      { week: 2, title: "今天吃甚麼?", icon: "🐟", badgeEmoji: "🔥", desc: "去星落湖炸魚還是吃漁人吐司呢？" },
-      { week: 3, title: "迷因生成器", icon: "🤣", badgeEmoji: "💥", desc: "製作讓凱亞哥哥也笑出來的迷因圖！" },
-      { week: 4, title: "悄悄話", icon: "💌", badgeEmoji: "🧸", desc: "偷偷寫給嘟嘟可和阿貝多哥哥的秘密～" },
-      { week: 5, title: "雲端心電感應 - 多人默契遊戲", icon: "☁️", badgeEmoji: "💞", desc: "跟好朋友一起連線測驗默契大作戰！" },
-      { week: 6, title: "拍照二選一投票器", icon: "📸", badgeEmoji: "🗳️", desc: "哪一張冒險照片最可愛？快來投票吧！" },
-      { week: 7, title: "好友自拍足跡地圖", icon: "🗺️", badgeEmoji: "💣", desc: "拍下可愛自拍，在提瓦特留下滿滿足跡～" },
-      { week: 8, title: "音樂隨身聽", icon: "🎵", badgeEmoji: "🎧", desc: "邊哼著「嗒嗒嗒」邊聽療癒旋律！" },
-      { week: 9, title: "記憶對對碰", icon: "🃏", badgeEmoji: "🍀", desc: "找出藏在卡牌裡的四葉草與蹦蹦炸彈！" },
-      { week: 10, title: "電影搜尋器", icon: "🎬", badgeEmoji: "🍿", desc: "尋找今晚冒險結束後要看的精彩好片！" },
-      { week: 11, title: "貪吃蛇大冒險", icon: "🐍", badgeEmoji: "🍎", desc: "收集蒙德城裡香甜脆脆的日落果！" },
-      { week: 12, title: "秘密日記本", icon: "📖", badgeEmoji: "✒️", desc: "記下每天的冒險守則（絕對不炸湖！）" },
-      { week: 13, title: "購物小車車", icon: "🎒", badgeEmoji: "🛍️", desc: "把製作炸彈的材料通通裝進小背包！" },
-      { week: 14, title: "冒險地圖", icon: "🧭", badgeEmoji: "🔥", desc: "探索蒙德到璃月的未知寶藏地點！" },
-      { week: 15, title: "幸福計時器", icon: "⏳", badgeEmoji: "💥", desc: "倒數計時開始！時間到就會蹦蹦響喔～" },
-      { week: 16, title: "終極大魔王", icon: "🏰", badgeEmoji: "👑", desc: "火花騎士的最終畢業超級大煙火秀！" }
+      { week: 1, title: "數位名片", icon: "🪪", badgeEmoji: "🐰", desc: "兔兔森林見習生・報到領取專屬名牌！" },
+      { week: 2, title: "今天吃甚麼?", icon: "🥗", badgeEmoji: "🥕", desc: "吃新鮮胡蘿蔔沙拉還是草莓鬆餅呢？" },
+      { week: 3, title: "迷因生成器", icon: "🤣", badgeEmoji: "🐾", desc: "做出讓整座森林小動物都笑翻的迷因圖！" },
+      { week: 4, title: "悄悄話", icon: "💌", badgeEmoji: "🌸", desc: "偷偷寫進樹洞裡給兔兔夥伴的秘密信件～" },
+      { week: 5, title: "雲端心電感應 - 多人默契遊戲", icon: "☁️", badgeEmoji: "💞", desc: "跟好朋友一起連線測驗兔兔默契大作戰！" },
+      { week: 6, title: "拍照二選一投票器", icon: "📸", badgeEmoji: "🍓", desc: "哪一張垂耳萌照最可愛？快來投票吧！" },
+      { week: 7, title: "好友自拍足跡地圖", icon: "🗺️", badgeEmoji: "🐾", desc: "拍下可愛自拍，在草地上留下小小腳印～" },
+      { week: 8, title: "音樂隨身聽", icon: "🎵", badgeEmoji: "🎧", desc: "邊晃著長耳朵邊聽輕快療癒的森林旋律！" },
+      { week: 9, title: "記憶對對碰", icon: "🃏", badgeEmoji: "🥕", desc: "翻開卡牌找出藏起來的胡蘿蔔與小花！" },
+      { week: 10, title: "電影搜尋器", icon: "🎬", badgeEmoji: "🍿", desc: "尋找今晚窩在兔窩裡要看的溫馨好片！" },
+      { week: 11, title: "貪吃蛇大冒險", icon: "🐍", badgeEmoji: "🍎", desc: "在草叢裡收集香甜脆脆的紅蘋果與莓果！" },
+      { week: 12, title: "秘密日記本", icon: "📖", badgeEmoji: "✒️", desc: "記下每天的蹦跳日常（偷吃幾根胡蘿蔔）" },
+      { week: 13, title: "購物小車車", icon: "🧺", badgeEmoji: "🛍️", desc: "把野餐要用的點心與果汁通通裝進竹籃！" },
+      { week: 14, title: "冒險地圖", icon: "🧭", badgeEmoji: "🌷", desc: "探索從胡蘿蔔田到三葉草草原的寶藏！" },
+      { week: 15, title: "幸福計時器", icon: "⏳", badgeEmoji: "🍰", desc: "午茶時間倒數！時間到就可以開動囉～" },
+      { week: 16, title: "終極大魔王", icon: "👑", badgeEmoji: "🏆", desc: "黃金胡蘿蔔王國的最終畢業慶典！" }
     ];
 
     const themes = [
-      { border: "border-red-200", badge: "bg-klee-red text-white", iconBg: "bg-red-100/80 text-klee-red", weekText: "text-klee-red", hoverText: "group-hover:text-klee-red", linkText: "text-klee-red" },
-      { border: "border-orange-200", badge: "bg-klee-orange text-white", iconBg: "bg-orange-100/80 text-orange-600", weekText: "text-orange-500", hoverText: "group-hover:text-orange-600", linkText: "text-orange-600" },
-      { border: "border-amber-200", badge: "bg-klee-gold text-klee-brown", iconBg: "bg-amber-100/80 text-amber-600", weekText: "text-amber-600", hoverText: "group-hover:text-amber-700", linkText: "text-amber-600" },
-      { border: "border-emerald-200", badge: "bg-klee-clover text-white", iconBg: "bg-emerald-100/80 text-emerald-600", weekText: "text-emerald-600", hoverText: "group-hover:text-emerald-700", linkText: "text-emerald-600" }
+      { border: "border-pink-200", badge: "bg-bunny-pink text-white", iconBg: "bg-pink-100/80 text-bunny-rose", weekText: "text-bunny-rose", hoverText: "group-hover:text-bunny-rose", linkText: "text-bunny-rose" },
+      { border: "border-orange-200", badge: "bg-bunny-carrot text-white", iconBg: "bg-orange-100/80 text-orange-500", weekText: "text-orange-500", hoverText: "group-hover:text-orange-600", linkText: "text-orange-500" },
+      { border: "border-emerald-200", badge: "bg-bunny-mint text-white", iconBg: "bg-emerald-100/80 text-emerald-600", weekText: "text-emerald-600", hoverText: "group-hover:text-emerald-700", linkText: "text-emerald-600" },
+      { border: "border-purple-200", badge: "bg-bunny-lavender text-white", iconBg: "bg-purple-100/80 text-purple-600", weekText: "text-purple-500", hoverText: "group-hover:text-purple-600", linkText: "text-purple-500" }
     ];
 
     const grid = document.getElementById('levels-grid');
@@ -235,9 +244,9 @@
       const t = themes[idx % themes.length];
       const weekStr = item.week < 10 ? `0${item.week}` : item.week;
       return `
-        <a href="w${item.week}/index.html" class="group relative klee-card p-5 shadow-clay hover:shadow-clay-active transition-all duration-300 transform hover:-translate-y-1.5 jelly-hover flex flex-col justify-between overflow-hidden border-2 ${t.border}" onclick="createSparkles(event)">
-          <div class="absolute top-0 right-0 ${t.badge} text-xs font-bold px-3 py-1 rounded-bl-xl shadow-sm">
-            CLEAR 🍀
+        <a href="w${item.week}/index.html" class="group relative bunny-card p-5 shadow-fluffy hover:shadow-fluffy-active transition-all duration-300 transform hover:-translate-y-1.5 hop-hover flex flex-col justify-between overflow-hidden border-2 ${t.border}" onclick="createSparkles(event)">
+          <div class="absolute top-0 right-0 ${t.badge} text-xs font-bold px-3 py-1 rounded-bl-2xl shadow-sm">
+            CLEAR 🥕
           </div>
           <div class="flex items-center gap-3 mb-3">
             <div class="w-12 h-12 shrink-0 rounded-2xl ${t.iconBg} flex items-center justify-center text-2xl shadow-inner group-hover:rotate-12 transition-transform">
@@ -245,13 +254,13 @@
             </div>
             <div class="min-w-0">
               <span class="text-xs font-bold ${t.weekText} block tracking-wider">WEEK ${weekStr}</span>
-              <h3 class="text-base font-bold text-klee-brown ${t.hoverText} transition-colors leading-snug">${item.title}</h3>
+              <h3 class="text-base font-bold text-bunny-cocoa ${t.hoverText} transition-colors leading-snug">${item.title}</h3>
             </div>
           </div>
           <p class="text-xs text-stone-500 mb-4 line-clamp-1">${item.desc}</p>
-          <div class="flex justify-between items-center pt-2 border-t border-red-100/70">
+          <div class="flex justify-between items-center pt-2 border-t border-pink-100/80">
             <span class="text-xs font-bold ${t.linkText} flex items-center gap-1">
-              出發冒險 <i class="fa-solid fa-fire text-[10px] group-hover:translate-x-1 transition-transform"></i>
+              蹦跳出發 <i class="fa-solid fa-paw text-[10px] group-hover:translate-x-1 transition-transform"></i>
             </span>
             <span class="text-lg">${item.badgeEmoji}</span>
           </div>
@@ -260,7 +269,7 @@
     }).join('');
 
     function createSparkles(e) {
-      const sparkles = ['💣', '💥', '🍀', '🔥', '✨'];
+      const sparkles = ['🐰', '🥕', '🌸', '🐾', '💖', '✨'];
       for (let i = 0; i < 7; i++) {
         const sparkle = document.createElement('span');
         sparkle.className = 'sparkle-particle text-lg';
