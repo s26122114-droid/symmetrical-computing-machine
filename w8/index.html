@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>可莉の星落湖塔羅占卜屋 🔮🍀</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&family=Mochiy+Pop+One&family=Noto+Sans+TC:wght@400;700;900&display=swap" rel="stylesheet">
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            klee: {
+              red: '#D9534F',
+              orange: '#F08060',
+              gold: '#F5C26B',
+              clover: '#7BC47F',
+              cream: '#FFF9F5',
+              brown: '#5D4037',
+              night: '#2C223E',
+              purple: '#6B4C9A',
+            }
+          },
+          fontFamily: {
+            cute: ['"Mochiy Pop One"', '"Fredoka"', '"Noto Sans TC"', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body {
+      background: radial-gradient(circle at top, #FFF4EE 0%, #FFE8E0 55%, #F9D8CE 100%);
+      font-family: 'Fredoka', 'Noto Sans TC', sans-serif;
+      color: #5D4037;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* 背景漂浮星光與四葉草 */
+    .floating-bg {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+    .float-item {
+      position: absolute;
+      bottom: -50px;
+      animation: floatUp 12s infinite linear;
+      opacity: 0.65;
+    }
+    @keyframes floatUp {
+      0% { transform: translateY(0) rotate(0deg); opacity: 0.8; }
+      100% { transform: translateY(-110vh) rotate(360deg); opacity: 0; }
+    }
+
+    /* 塔羅牌 3D 翻轉效果 */
+    .tarot-card-slot {
+      perspective: 1000px;
+      cursor: pointer;
+    }
+    .tarot-card-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transition: transform 0.7s cubic-bezier(0.34, 1.56, 0.64, 1);
+      transform-style: preserve-3d;
+    }
+    .tarot-card-slot:hover .tarot-card-inner {
+      transform: translateY(-10px) scale(1.04);
+    }
+    .tarot-card-slot.flipped .tarot-card-inner {
+      transform: rotateY(180deg);
+    }
+    .tarot-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      border-radius: 18px;
+      overflow: hidden;
+    }
+    .tarot-back {
+      background: linear-gradient(135deg, #D9534F 0%, #9B3B5A 55%, #3B2854 100%);
+      border: 3px solid #F5C26B;
+      box-shadow: 0 10px 20px rgba(217, 83, 79, 0.25);
+    }
+    .tarot-front {
+      background: #FFFDF9;
+      border: 3px solid #D9534F;
+      transform: rotateY(180deg);
+      box-shadow: 0 12px 25px rgba(93, 64, 55, 0.2);
+    }
+
+    /* 魔法陣緩慢旋轉 */
+    @keyframes spinSlow {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    .magic-ring {
+      animation: spinSlow 24s linear infinite;
+    }
+
+    .glass-box {
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(10px);
+      border: 3px solid #FADBD8;
+      box-shadow: 0 14px 30px rgba(217, 83, 79, 0.14);
+    }
+  </style>
+</head>
+<body class="py-6 px-4 flex flex-col items-center justify-between relative">
+
+  <!-- 背景飄浮魔法元素 -->
+  <div class="floating-bg">
+    <div class="float-item left-[10%] text-xl" style="animation-duration: 11s;">🍀</div>
+    <div class="float-item left-[25%] text-lg" style="animation-duration: 14s; animation-delay: 2s;">✨</div>
+    <div class="float-item left-[45%] text-2xl" style="animation-duration: 10s; animation-delay: 4s;">🔮</div>
+    <div class="float-item left-[68%] text-xl" style="animation-duration: 15s; animation-delay: 1s;">🍀</div>
+    <div class="float-item left-[85%] text-lg" style="animation-duration: 12s; animation-delay: 3s;">💣</div>
+  </div>
+
+  <main class="w-full max-w-4xl relative z-10 flex flex-col items-center">
+
+    <!-- 頂部占卜屋招牌與可莉大頭貼 -->
+    <header class="glass-box w-full rounded-3xl p-6 mb-6 text-center relative overflow-hidden">
+      <div class="relative w-24 h-24 mx-auto mb-3">
+        <!-- 旋轉魔法陣光環 -->
+        <div class="absolute -inset-2 rounded-full border-2 border-dashed border-klee-gold magic-ring"></div>
+        <div class="w-full h-full rounded-full border-4 border-klee-red overflow-hidden bg-red-50 shadow-md relative z-10">
+          <img src="klee.jpg" onerror="this.src='https://api.dicebear.com/7.x/bottts-neutral/svg?seed=KleeTarot&backgroundColor=ffb7b2'" alt="占卜師可莉" class="w-full h-full object-cover">
+        </div>
+        <span class="absolute -bottom-1 -right-2 z-20 bg-klee-red text-white text-[11px] font-bold px-2.5 py-0.5 rounded-full border-2 border-white shadow">
+          見習占卜師 🔮
+        </span>
+      </div>
+
+      <h1 class="text-2xl sm:text-3xl font-extrabold text-klee-red font-cute tracking-wide">
+        可莉の星落湖塔羅占卜屋 🍀
+      </h1>
+      <p id="kleeSpeech" class="mt-2 inline-block bg-red-50 text-klee-brown text-xs sm:text-sm font-bold px-4 py-1.5 rounded-full border border-red-200">
+        ✨「嗒嗒嗒～想算算看今天的運氣嗎？可莉幫你用嘟嘟可水晶球占卜喔！」✨
+      </p>
+    </header>
+
+    <!-- 步驟一：輸入名字與占卜主題 -->
+    <section id="stepSetup" class="glass-box w-full max-w-lg rounded-3xl p-6 sm:p-8 text-center transition-all">
+      <h2 class="text-lg font-extrabold text-klee-brown mb-4">🕯️ 第一步：告訴可莉你想占卜什麼？</h2>
+
+      <div class="space-y-4 text-left">
+        <div>
+          <label class="block text-xs font-bold text-klee-brown mb-1 ml-1">🧸 你的名字或暱稱</label>
+          <input type="text" id="seekerName" maxlength="12" placeholder="例如：旅行者、阿明"
+            class="w-full px-4 py-3 rounded-2xl border-2 border-red-200 focus:border-klee-red focus:outline-none font-bold bg-white" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-klee-brown mb-1 ml-1">🔮 想占卜的方向</label>
+          <div class="grid grid-cols-2 gap-2.5" id="topicGroup">
+            <button type="button" data-topic="今日綜合運勢" class="topic-btn active py-2.5 px-3 rounded-2xl border-2 border-klee-red bg-klee-red text-white font-bold text-xs sm:text-sm transition">
+              🍀 今日綜合運勢
+            </button>
+            <button type="button" data-topic="期末歐趴與學業" class="topic-btn py-2.5 px-3 rounded-2xl border-2 border-red-200 bg-white text-klee-brown font-bold text-xs sm:text-sm hover:border-klee-red transition">
+              📚 期末歐趴學業
+            </button>
+            <button type="button" data-topic="寫程式除錯運" class="topic-btn py-2.5 px-3 rounded-2xl border-2 border-red-200 bg-white text-klee-brown font-bold text-xs sm:text-sm hover:border-klee-red transition">
+              💻 寫程式 Bug 運
+            </button>
+            <button type="button" data-topic="戀愛與人際桃花" class="topic-btn py-2.5 px-3 rounded-2xl border-2 border-red-200 bg-white text-klee-brown font-bold text-xs sm:text-sm hover:border-klee-red transition">
+              💖 戀愛與人際運
+            </button>
+          </div>
+        </div>
+
+        <button id="btnStartShuffle" type="button"
+          class="w-full py-3.5 mt-2 rounded-2xl bg-gradient-to-r from-klee-red to-klee-orange text-white font-black text-base shadow-lg hover:opacity-95 active:scale-95 transition">
+          🃏 開始洗牌並抽取命運塔羅！
+        </button>
+      </div>
+    </section>
+
+    <!-- 步驟二：6 張神秘塔羅牌陣 -->
+    <section id="stepDraw" class="hidden w-full text-center">
+      <div class="mb-5">
+        <span class="bg-klee-gold/40 text-klee-brown text-xs sm:text-sm font-extrabold px-4 py-1.5 rounded-full border border-klee-gold">
+          ✨ 默念你的問題，憑直覺點選 1 張可莉塔羅牌 ✨
+        </span>
+      </div>
+
+      <div id="cardsGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-4 sm:gap-6 max-w-2xl mx-auto px-2">
+        <!-- 由 JS 動態生成 6 張可翻轉塔羅牌 -->
+      </div>
+    </section>
+
+    <!-- 步驟三：解牌結果與專屬運勢圖卡下載 -->
+    <section id="stepResult" class="hidden glass-box w-full max-w-xl rounded-3xl p-6 sm:p-8 text-center mt-2">
+      <div class="inline-block px-3 py-1 rounded-full bg-red-100 text-klee-red text-xs font-black mb-2" id="resultTopicBadge">
+        今日綜合運勢
+      </div>
+
+      <div class="flex flex-col sm:flex-row items-center gap-5 bg-amber-50/70 p-5 rounded-2xl border-2 border-klee-gold/60 text-left">
+        <!-- 抽到的塔羅牌卡面 -->
+        <div class="w-36 h-52 shrink-0 rounded-2xl bg-white border-4 border-klee-red shadow-md flex flex-col items-center justify-between p-3 text-center">
+          <span id="resCardNum" class="text-[11px] font-black text-klee-red tracking-widest">ARCANA 0</span>
+          <div id="resCardEmoji" class="text-5xl my-1">💣</div>
+          <div>
+            <div id="resCardName" class="text-sm font-black text-klee-brown">蹦蹦炸彈</div>
+            <div id="resCardLuck" class="text-[11px] font-bold text-white bg-klee-red px-2 py-0.5 rounded-full mt-1">大吉 🔥</div>
+          </div>
+        </div>
+
+        <!-- 可莉解牌籤詩 -->
+        <div class="flex-1 space-y-2.5">
+          <h3 class="text-lg font-black text-klee-red" id="resHeadline">給旅行者的專屬指引：</h3>
+          <p class="text-sm text-klee-brown font-medium leading-relaxed" id="resMessage">
+            籤詩內容載入中...
+          </p>
+          <div class="pt-2 border-t border-red-200/70 flex flex-wrap gap-2 text-xs font-bold">
+            <span class="bg-white px-2.5 py-1 rounded-lg border border-red-100 text-klee-red" id="resLuckyItem">🎒 幸運物：嘟嘟可</span>
+            <span class="bg-white px-2.5 py-1 rounded-lg border border-amber-100 text-amber-700" id="resLuckyColor">🎨 幸運色：烈焰紅</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 雲端同步狀態提示 -->
+      <p id="syncStatusText" class="text-[11px] font-bold text-emerald-600 mt-3">
+        ☁️ 正在將這份好運記錄到星落湖雲端水晶球...
+      </p>
+
+      <!-- 隱藏的 Canvas 用來繪製可下載的護身符圖片 -->
+      <canvas id="talismanCanvas" width="600" height="840" class="hidden"></canvas>
+
+      <div class="flex flex-col sm:flex-row gap-3 mt-4">
+        <button id="btnDownloadCard" type="button"
+          class="flex-1 py-3 px-4 rounded-2xl bg-gradient-to-r from-klee-red to-klee-orange text-white font-black text-sm shadow-md hover:opacity-95 active:scale-95 transition">
+          📥 下載專屬可莉運勢護身符
+        </button>
+        <button id="btnReset" type="button"
+          class="py-3 px-5 rounded-2xl bg-stone-200 text-klee-brown font-bold text-sm hover:bg-stone-300 transition">
+          🔄 再占卜一次
+        </button>
+      </div>
+    </section>
+
+    <!-- 雲端即時動態牆：大家抽到了什麼牌 -->
+    <section class="glass-box w-full max-w-2xl rounded-3xl p-5 sm:p-6 mt-8">
+      <div class="flex items-center justify-between mb-3 pb-2 border-b border-red-100">
+        <div class="flex items-center gap-2">
+          <span class="text-lg">📜</span>
+          <h2 class="text-sm sm:text-base font-black text-klee-brown">星落湖即時占卜牆（最新 20 筆）</h2>
+        </div>
+        <button id="btnRefreshLogs" type="button"
+          class="text-xs font-bold text-klee-red bg-red-50 hover:bg-red-100 px-3 py-1 rounded-full border border-red-200 transition">
+          🔄 重新整理
+        </button>
+      </div>
+
+      <div id="liveLogsList" class="space-y-2 max-h-64 overflow-y-auto pr-1 text-left">
+        <div class="text-center text-xs text-stone-400 py-6 font-bold">
+          🔮 正在讀取星落湖水晶球裡的占卜紀錄...
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="mt-8 text-center text-klee-brown/60 text-xs font-bold relative z-10">
+    © 2026 西風騎士團・可莉の星落湖塔羅占卜屋 | 期末專題作品
+  </footer>
+
+  <script>
+    // =====================================================================
+    // Google Apps Script 後端 API 網址
+    // =====================================================================
+    const GAS_API_URL = "https://script.google.com/macros/s/AKfycby_OrN7WL61FG50MSYAjaxgfORcu6ODkF1JoyCXa-07lQL6QDx9Sve2rwwt9ZwhlhYW/exec";
+
+    // 8 張原創可莉主題塔羅牌庫
+    const tarotDeck = [
+      {
+        num: "0 · THE BOMB",
+        name: "蹦蹦炸彈",
+        emoji: "💣",
+        luck: "超大吉 💥",
+        luckyItem: "蹦蹦小玩偶",
+        luckyColor: "火花烈焰紅",
+        advice: "你的靈感就像蹦蹦炸彈一樣威力十足！今天只要大膽把想法做出來，所有難題都會『砰！』一聲迎刃而解，連琴團長都會稱讚你喔！"
+      },
+      {
+        num: "I · THE CLOVER",
+        name: "幸運四葉草",
+        emoji: "🍀",
+        luck: "大吉 ✨",
+        luckyItem: "四葉草書籤",
+        luckyColor: "翡翠幸運綠",
+        advice: "可莉把最珍貴的四葉草分給你啦！今天不管遇到什麼小卡關，最後都會奇蹟似地順利過關，記得多微笑迎接好運氣！"
+      },
+      {
+        num: "III · THE DODOCO",
+        name: "暖心嘟嘟可",
+        emoji: "🧸",
+        luck: "吉 🌸",
+        luckyItem: "毛絨絨吊飾",
+        luckyColor: "奶油棉花白",
+        advice: "累的時候就抱抱身邊的好朋友或休息一下吧！今天適合跟夥伴一起合作，有人陪在身邊就會充滿無限勇氣。"
+      },
+      {
+        num: "VII · THE FISH BLAST",
+        name: "星落湖炸魚",
+        emoji: "🐟",
+        luck: "中吉 🌊",
+        luckyItem: "漁人吐司",
+        luckyColor: "晴空湖水藍",
+        advice: "今天會有意想不到的豐收！不過要小心別太張揚，低調把事情完成再去慶祝，才不會被抓去關禁閉喔～"
+      },
+      {
+        num: "X · WHEEL OF SPARKS",
+        name: "命運煙火輪",
+        emoji: "🎆",
+        luck: "大吉 🌟",
+        luckyItem: "閃亮亮貼紙",
+        luckyColor: "璀璨煙火金",
+        advice: "好運的齒輪開始轉動啦！之前努力準備的東西很快就會綻放出最漂亮的煙火，放心地往前衝吧！"
+      },
+      {
+        num: "XII · SOLITARY ROOM",
+        name: "禁閉室反省",
+        emoji: "🚪",
+        luck: "小吉 📝",
+        luckyItem: "騎士團守則",
+        luckyColor: "沈穩大地棕",
+        advice: "哎呀，今天稍微有點急躁囉！先停下腳步檢查一下細節（記得按 Ctrl+S 存檔！），靜下心來就能避開所有小失誤。"
+      },
+      {
+        num: "XVII · ALBEDO'S STAR",
+        name: "阿貝多之星",
+        emoji: "⭐",
+        luck: "大吉 🎨",
+        luckyItem: "素描筆記本",
+        luckyColor: "星辰粉筆白",
+        advice: "你的創造力正在閃閃發光！無論是寫程式還是做設計，今天都能畫出最完美的結構，按照自己的節奏前進就對了。"
+      },
+      {
+        num: "XIX · SUNSET SUN",
+        name: "日落果太陽",
+        emoji: "🍎",
+        luck: "超大吉 ☀️",
+        luckyItem: "冰涼日落果汁",
+        luckyColor: "暖陽珊瑚橘",
+        advice: "像太陽一樣溫暖又充滿活力的一天！你的熱情會感染周圍的每一個人，今天做任何決定都會得到滿滿的支持。"
+      }
+    ];
+
+    let selectedTopic = "今日綜合運勢";
+    let currentCard = null;
+    let currentUserName = "旅行者";
+    let hasPicked = false;
+
+    const stepSetup = document.getElementById("stepSetup");
+    const stepDraw = document.getElementById("stepDraw");
+    const stepResult = document.getElementById("stepResult");
+    const cardsGrid = document.getElementById("cardsGrid");
+    const kleeSpeech = document.getElementById("kleeSpeech");
+    const syncStatusText = document.getElementById("syncStatusText");
+    const liveLogsList = document.getElementById("liveLogsList");
+
+    // 載入之前輸入過的名字
+    const savedSeeker = localStorage.getItem("klee_tarot_name");
+    if (savedSeeker) {
+      document.getElementById("seekerName").value = savedSeeker;
+    }
+
+    // 選擇占卜主題按鈕切換
+    document.querySelectorAll(".topic-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".topic-btn").forEach((b) => {
+          b.classList.remove("bg-klee-red", "text-white", "border-klee-red");
+          b.classList.add("bg-white", "text-klee-brown", "border-red-200");
+        });
+        btn.classList.remove("bg-white", "text-klee-brown", "border-red-200");
+        btn.classList.add("bg-klee-red", "text-white", "border-klee-red");
+        selectedTopic = btn.dataset.topic;
+      });
+    });
+
+    // 洗牌並進入抽牌畫面
+    document.getElementById("btnStartShuffle").addEventListener("click", () => {
+      const inputVal = document.getElementById("seekerName").value.trim();
+      currentUserName = inputVal || "可愛的旅行者";
+      localStorage.setItem("klee_tarot_name", currentUserName);
+      hasPicked = false;
+
+      // 隨機抽出 6 張不重複的牌放入牌陣
+      const shuffled = [...tarotDeck].sort(() => Math.random() - 0.5).slice(0, 6);
+
+      cardsGrid.innerHTML = "";
+      shuffled.forEach((card, index) => {
+        const slot = document.createElement("div");
+        slot.className = "tarot-card-slot h-44 sm:h-52 w-full";
+        slot.innerHTML = `
+          <div class="tarot-card-inner">
+            <!-- 牌背 -->
+            <div class="tarot-face tarot-back flex flex-col items-center justify-center p-3 text-white">
+              <div class="w-12 h-12 rounded-full border-2 border-klee-gold/80 flex items-center justify-center text-2xl mb-2 bg-white/10">
+                🍀
+              </div>
+              <span class="text-[11px] font-bold tracking-widest text-amber-200">KLEE TAROT</span>
+              <span class="text-[10px] text-white/70 mt-1">NO. 0${index + 1}</span>
+            </div>
+            <!-- 牌面 -->
+            <div class="tarot-face tarot-front flex flex-col items-center justify-between p-3 text-center">
+              <span class="text-[10px] font-black text-klee-red">${card.num}</span>
+              <div class="text-4xl">${card.emoji}</div>
+              <div>
+                <div class="text-xs font-black text-klee-brown">${card.name}</div>
+                <div class="text-[10px] font-bold text-klee-red mt-0.5">${card.luck}</div>
+              </div>
+            </div>
+          </div>
+        `;
+
+        slot.addEventListener("click", () => {
+          if (hasPicked) return;
+          hasPicked = true;
+          slot.classList.add("flipped");
+          currentCard = card;
+
+          kleeSpeech.textContent = `🎉「哇！${currentUserName} 抽到了【${card.name}】！快來看看籤詩吧！」🎉`;
+
+          // 將抽牌結果送到 Google Sheets 雲端儲存
+          saveDrawToCloud(currentUserName, selectedTopic, card);
+
+          setTimeout(() => {
+            showResult(card);
+          }, 850);
+        });
+
+        cardsGrid.appendChild(slot);
+      });
+
+      stepSetup.classList.add("hidden");
+      stepResult.classList.add("hidden");
+      stepDraw.classList.remove("hidden");
+      kleeSpeech.textContent = `🔮「牌洗好囉！${currentUserName}，選一張最有感覺的卡片吧～」🔮`;
+    });
+
+    // 顯示解牌結果
+    function showResult(card) {
+      document.getElementById("resultTopicBadge").textContent = `🔮 占卜主題：${selectedTopic}`;
+      document.getElementById("resCardNum").textContent = card.num;
+      document.getElementById("resCardEmoji").textContent = card.emoji;
+      document.getElementById("resCardName").textContent = card.name;
+      document.getElementById("resCardLuck").textContent = card.luck;
+      document.getElementById("resHeadline").textContent = `給 ${currentUserName} 的星落湖指引：`;
+      document.getElementById("resMessage").textContent = card.advice;
+      document.getElementById("resLuckyItem").textContent = `🎒 幸運物：${card.luckyItem}`;
+      document.getElementById("resLuckyColor").textContent = `🎨 幸運色：${card.luckyColor}`;
+
+      stepDraw.classList.add("hidden");
+      stepResult.classList.remove("hidden");
+    }
+
+    // 寫入一筆抽牌結果到 Google Sheets (POST)
+    async function saveDrawToCloud(userName, topic, card) {
+      syncStatusText.textContent = "☁️ 正在將這份好運記錄到星落湖雲端水晶球...";
+      syncStatusText.className = "text-[11px] font-bold text-amber-600 mt-3";
+
+      try {
+        const res = await fetch(GAS_API_URL, {
+          method: "POST",
+          body: JSON.stringify({
+            action: "draw",
+            userName: userName,
+            topic: topic,
+            cardName: card.name,
+            luck: card.luck,
+            emoji: card.emoji
+          })
+        });
+        const data = await res.json();
+        if (data.success) {
+          syncStatusText.textContent = "✅ 已成功記錄到星落湖雲端占卜牆！";
+          syncStatusText.className = "text-[11px] font-bold text-emerald-600 mt-3";
+          fetchCloudLogs();
+        } else {
+          syncStatusText.textContent = "⚠️ 雲端記錄稍有延遲，但不影響護身符下載喔！";
+        }
+      } catch (err) {
+        console.error("雲端寫入錯誤:", err);
+        syncStatusText.textContent = "⚠️ 目前為離線模式，仍可正常下載護身符圖卡！";
+      }
+    }
+
+    // 讀取最新 20 筆抽牌動態 (GET)
+    async function fetchCloudLogs() {
+      try {
+        const res = await fetch(GAS_API_URL);
+        const data = await res.json();
+        if (data.success && Array.isArray(data.logs)) {
+          renderLogs(data.logs);
+        }
+      } catch (err) {
+        console.error("讀取雲端紀錄失敗:", err);
+      }
+    }
+
+    // 渲染即時動態牆列表（使用 textContent 防止 XSS）
+    function renderLogs(logs) {
+      if (logs.length === 0) {
+        liveLogsList.innerHTML = `
+          <div class="text-center text-xs text-stone-400 py-6 font-bold">
+            🌱 目前還沒有紀錄，快來當第一個抽牌的幸運兒吧！
+          </div>
+        `;
+        return;
+      }
+
+      liveLogsList.innerHTML = "";
+      logs.forEach((item) => {
+        const row = document.createElement("div");
+        row.className = "flex items-center justify-between gap-2 bg-white/90 px-3.5 py-2.5 rounded-2xl border border-red-100 shadow-sm";
+
+        const left = document.createElement("div");
+        left.className = "flex items-center gap-2.5 min-w-0";
+
+        const iconSpan = document.createElement("span");
+        iconSpan.className = "text-xl shrink-0";
+        iconSpan.textContent = item.emoji || "🍀";
+
+        const infoDiv = document.createElement("div");
+        infoDiv.className = "min-w-0";
+
+        const titleLine = document.createElement("div");
+        titleLine.className = "text-xs font-extrabold text-klee-brown truncate";
+        titleLine.textContent = `${item.userName} 抽到了【${item.cardName}】`;
+
+        const subLine = document.createElement("div");
+        subLine.className = "text-[11px] text-stone-400 font-bold truncate";
+        subLine.textContent = `${item.topic} · ${item.timestamp || ""}`;
+
+        infoDiv.appendChild(titleLine);
+        infoDiv.appendChild(subLine);
+        left.appendChild(iconSpan);
+        left.appendChild(infoDiv);
+
+        const badge = document.createElement("span");
+        badge.className = "shrink-0 text-[11px] font-black text-white bg-klee-red px-2.5 py-0.5 rounded-full";
+        badge.textContent = item.luck || "吉";
+
+        row.appendChild(left);
+        row.appendChild(badge);
+        liveLogsList.appendChild(row);
+      });
+    }
+
+    // 手動刷新按鈕與自動每 6 秒同步
+    document.getElementById("btnRefreshLogs").addEventListener("click", () => {
+      fetchCloudLogs();
+    });
+    fetchCloudLogs();
+    setInterval(fetchCloudLogs, 6000);
+
+    // 使用 Canvas 繪製並下載專屬運勢護身符圖卡
+    document.getElementById("btnDownloadCard").addEventListener("click", () => {
+      if (!currentCard) return;
+      const canvas = document.getElementById("talismanCanvas");
+      const ctx = canvas.getContext("2d");
+
+      // 背景漸層
+      const grad = ctx.createLinearGradient(0, 0, 0, 840);
+      grad.addColorStop(0, "#FFF6F0");
+      grad.addColorStop(1, "#FADBD8");
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, 600, 840);
+
+      // 外框裝飾
+      ctx.strokeStyle = "#D9534F";
+      ctx.lineWidth = 12;
+      ctx.strokeRect(24, 24, 552, 792);
+
+      ctx.strokeStyle = "#F5C26B";
+      ctx.lineWidth = 4;
+      ctx.strokeRect(40, 40, 520, 760);
+
+      // 標題
+      ctx.fillStyle = "#D9534F";
+      ctx.font = "bold 30px 'Noto Sans TC', sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText("🍀 可莉の星落湖塔羅護身符 🍀", 300, 105);
+
+      // 占卜對象與主題
+      ctx.fillStyle = "#5D4037";
+      ctx.font = "bold 22px 'Noto Sans TC', sans-serif";
+      ctx.fillText(`占卜者：${currentUserName} ｜ ${selectedTopic}`, 300, 155);
+
+      // 中央卡牌白底框
+      ctx.fillStyle = "#FFFFFF";
+      ctx.beginPath();
+      ctx.roundRect(130, 190, 340, 320, 28);
+      ctx.fill();
+      ctx.strokeStyle = "#D9534F";
+      ctx.lineWidth = 6;
+      ctx.stroke();
+
+      // 卡牌編號與 Emoji
+      ctx.fillStyle = "#D9534F";
+      ctx.font = "bold 20px sans-serif";
+      ctx.fillText(currentCard.num, 300, 240);
+
+      ctx.font = "110px sans-serif";
+      ctx.fillText(currentCard.emoji, 300, 375);
+
+      ctx.fillStyle = "#5D4037";
+      ctx.font = "bold 34px 'Noto Sans TC', sans-serif";
+      ctx.fillText(`${currentCard.name}（${currentCard.luck}）`, 300, 455);
+
+      // 籤詩自動換行繪製
+      ctx.fillStyle = "#5D4037";
+      ctx.font = "bold 21px 'Noto Sans TC', sans-serif";
+      const text = currentCard.advice;
+      const maxWidth = 460;
+      let line = "";
+      let y = 570;
+      for (let i = 0; i < text.length; i++) {
+        const testLine = line + text[i];
+        if (ctx.measureText(testLine).width > maxWidth && i > 0) {
+          ctx.fillText(line, 300, y);
+          line = text[i];
+          y += 36;
+        } else {
+          line = testLine;
+        }
+      }
+      ctx.fillText(line, 300, y);
+
+      // 幸運物與底部簽名
+      ctx.fillStyle = "#D9534F";
+      ctx.font = "bold 20px 'Noto Sans TC', sans-serif";
+      ctx.fillText(`🎒 ${currentCard.luckyItem}   🎨 ${currentCard.luckyColor}`, 300, 725);
+
+      ctx.fillStyle = "#8D6E63";
+      ctx.font = "16px 'Noto Sans TC', sans-serif";
+      ctx.fillText("西風騎士團・火花騎士可莉 認證發放 💣", 300, 775);
+
+      // 觸發下載
+      const link = document.createElement("a");
+      link.download = `可莉塔羅運勢_${currentUserName}.png`;
+      link.href = canvas.toDataURL("image/png");
+      link.click();
+    });
+
+    // 重新占卜
+    document.getElementById("btnReset").addEventListener("click", () => {
+      stepResult.classList.add("hidden");
+      stepSetup.classList.remove("hidden");
+      kleeSpeech.textContent = "✨「嗒嗒嗒～還想再算一題嗎？可莉隨時奉陪喔！」✨";
+    });
+  </script>
+</body>
+</html>
