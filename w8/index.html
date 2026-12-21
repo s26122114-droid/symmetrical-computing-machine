@@ -3,661 +3,902 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>可莉の星落湖塔羅占卜屋 🔮🍀</title>
+  <title>可莉の星落湖 3D 槍戰（v5.0 治癒系繪本風）🌸🔫</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&family=Mochiy+Pop+One&family=Noto+Sans+TC:wght@400;700;900&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/three@0.158.0/build/three.min.js"></script>
+  <script src="https://unpkg.com/peerjs@1.5.2/dist/peerjs.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
+  <style>
+    body, html {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: 'Fredoka', 'Noto Sans TC', sans-serif;
+      background: #b8e4ff;
+      user-select: none;
+    }
+    #gameCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      display: block;
+    }
+    #crosshair {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      width: 22px;
+      height: 22px;
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+      z-index: 20;
+    }
+    #crosshair::before, #crosshair::after {
+      content: '';
+      position: absolute;
+      background: #fffdf7;
+      box-shadow: 0 0 6px rgba(235, 118, 108, 0.9);
+      border-radius: 3px;
+    }
+    #crosshair::before { top: 10px; left: 0; width: 22px; height: 2.5px; }
+    #crosshair::after { left: 10px; top: 0; width: 2.5px; height: 22px; }
+    #hitFlash {
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(circle, transparent 45%, rgba(240, 128, 112, 0.55) 100%);
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.15s ease;
+      z-index: 15;
+    }
+  </style>
+</head>
+<body>
+
+  <canvas id="gameCanvas"></canvas>
+  <div id="hitFlash"></div>
+  <div id="crosshair" class="hidden"></div>
+
+  <!-- 開局 3-2-1 倒數 -->
+  <div id="countdownOverlay" class="hidden fixed inset-0 z-40 flex items-center justify-center pointer-events-none">
+    <div id="countdownText" class="text-8xl font-black text-amber-50 drop-shadow-[0_6px_0_rgba(232,126,112,0.95)] scale-110 transition-transform">
+      3
+    </div>
+  </div>
+
+  <!-- 治癒系連線大廳 -->
+  <div id="lobbyModal" class="fixed inset-0 z-50 flex items-center justify-center bg-amber-950/25 backdrop-blur-sm p-4">
+    <div class="bg-[#fffdf9]/95 border-4 border-[#f8d7ce] rounded-[32px] p-6 max-w-md w-full text-center shadow-2xl">
+      <div class="text-5xl mb-2">🌸</div>
+      <h1 class="text-2xl font-black text-[#d96b60]">可莉 3D 治癒系星落湖 v5.0</h1>
+      <p class="text-xs font-bold text-[#8c7065] mt-1 mb-5">
+        柔和繪本賽璐璐畫風 ｜ 精準人景比例 ｜ 縮小風場彈跳墊
+      </p>
+
+      <div class="space-y-3">
+        <button id="btnStartAI" type="button"
+          class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-[#7cc992] to-[#98d8aa] text-white font-black text-base shadow-md hover:opacity-95 active:scale-95 transition">
+          🤖 單人對戰電腦 AI（直接開戰！）
+        </button>
+
+        <div class="flex items-center gap-2 text-xs text-[#b59f96] font-bold my-1">
+          <div class="h-px bg-[#f0dfd8] flex-1"></div>
+          <span>或與朋友雙人連線</span>
+          <div class="h-px bg-[#f0dfd8] flex-1"></div>
+        </div>
+
+        <button id="btnHost" type="button"
+          class="w-full py-3 rounded-2xl bg-gradient-to-r from-[#e87e70] to-[#f4a285] text-white font-black text-base shadow-md hover:opacity-95 active:scale-95 transition">
+          🏠 建立房間（取得 4 碼房號）
+        </button>
+
+        <div id="hostInfo" class="hidden bg-[#fff4f0] border-2 border-[#f8d7ce] rounded-2xl p-3">
+          <p class="text-xs font-bold text-[#7c6258]">請叫朋友輸入這個 4 碼房號：</p>
+          <p id="myRoomCode" class="text-3xl font-black text-[#d96b60] tracking-widest mt-1">----</p>
+          <p id="hostStatus" class="text-xs font-bold text-[#d49a55] mt-1">⏳ 等待朋友連線中...</p>
+        </div>
+
+        <div class="flex gap-2">
+          <input id="inputRoomCode" type="text" maxlength="6" placeholder="輸入 4 碼房號"
+            class="flex-1 px-4 py-2.5 rounded-2xl border-2 border-[#cbe5f6] focus:border-[#88c1e8] focus:outline-none text-center font-black uppercase tracking-widest text-[#6b5349] bg-white" />
+          <button id="btnJoin" type="button"
+            class="px-5 py-2.5 rounded-2xl bg-[#7dbde8] hover:bg-[#69addb] text-white font-black text-sm shadow active:scale-95 transition">
+            加入對戰
+          </button>
+        </div>
+        <p id="joinStatus" class="text-xs font-bold text-[#69addb]"></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- HUD -->
+  <div id="hud" class="hidden fixed inset-0 pointer-events-none z-10 p-4 flex flex-col justify-between">
+    <div class="flex items-center justify-between gap-4 max-w-2xl w-full mx-auto">
+      <div class="flex-1 bg-[#fffdf9]/90 rounded-2xl p-2.5 border-2 border-[#f6c6bc] shadow-sm">
+        <div class="flex justify-between text-xs font-black text-[#d96b60] mb-1">
+          <span>🔥 我 (HP)</span>
+          <span id="myHpText">100</span>
+        </div>
+        <div class="w-full h-3 bg-[#fceae6] rounded-full overflow-hidden">
+          <div id="myHpBar" class="h-full bg-[#e87e70] transition-all duration-200" style="width: 100%;"></div>
+        </div>
+      </div>
+
+      <div class="px-3.5 py-1.5 rounded-full bg-[#fde4a8] text-[#785c4e] font-black text-xs shadow-sm border border-[#f5d080]">
+        <span id="hudRoom">AI 模式</span>
+      </div>
+
+      <div class="flex-1 bg-[#fffdf9]/90 rounded-2xl p-2.5 border-2 border-[#c2e0f4] shadow-sm">
+        <div class="flex justify-between text-xs font-black text-[#5c9ec9] mb-1">
+          <span id="enemyLabel">🤖 電腦 AI (HP)</span>
+          <span id="enemyHpText">100</span>
+        </div>
+        <div class="w-full h-3 bg-[#e6f3fc] rounded-full overflow-hidden">
+          <div id="enemyHpBar" class="h-full bg-[#7dbde8] transition-all duration-200" style="width: 100%;"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="text-center">
+      <span class="inline-block bg-[#5e4940]/65 backdrop-blur-sm text-[#fffdf7] text-xs sm:text-sm font-bold px-4 py-2 rounded-full">
+        🖱️ 點畫面鎖定視角 ｜ WASD 移動 ｜ <b>空白鍵 跳躍</b> ｜ <b>左鍵 / F 開槍</b> ｜ 踩小四葉草墊彈跳
+      </span>
+    </div>
+  </div>
+
+  <!-- 勝負結算畫面 -->
+  <div id="resultModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-[#5e4940]/45 backdrop-blur-sm p-4">
+    <div class="bg-[#fffdf9] rounded-[32px] p-7 max-w-sm w-full text-center border-4 border-[#fde4a8] shadow-2xl">
+      <div id="resultEmoji" class="text-6xl mb-2">🏆</div>
+      <h2 id="resultTitle" class="text-3xl font-black text-[#d96b60] mb-2">你贏了！</h2>
+      <p class="text-sm font-bold text-[#8c7065] mb-5">治癒系星落湖神槍手大獲全勝！</p>
+      <div class="flex flex-col gap-2">
+        <button id="btnRematch" type="button"
+          class="w-full py-3 rounded-2xl bg-gradient-to-r from-[#e87e70] to-[#f4a285] text-white font-black text-base shadow-md active:scale-95 transition">
+          🔄 再戰一局
+        </button>
+        <button id="btnBackLobby" type="button"
+          class="w-full py-2.5 rounded-2xl bg-[#f0e5df] text-[#6b5349] font-bold text-sm hover:bg-[#e5d6ce] transition">
+          返回大廳
+        </button>
+      </div>
+    </div>
+  </div>
 
   <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          colors: {
-            klee: {
-              red: '#D9534F',
-              orange: '#F08060',
-              gold: '#F5C26B',
-              clover: '#7BC47F',
-              cream: '#FFF9F5',
-              brown: '#5D4037',
-              night: '#2C223E',
-              purple: '#6B4C9A',
-            }
-          },
-          fontFamily: {
-            cute: ['"Mochiy Pop One"', '"Fredoka"', '"Noto Sans TC"', 'sans-serif'],
+    // =====================================================================
+    // 1. 治癒系手繪貼圖生成器（柔和粉彩、暖色調）
+    // =====================================================================
+    function createHealingSkyTexture() {
+      const c = document.createElement("canvas");
+      c.width = 512; c.height = 512;
+      const ctx = c.getContext("2d");
+      const grad = ctx.createLinearGradient(0, 0, 0, 512);
+      grad.addColorStop(0.0, "#7ec4f5");  // 清新晴空藍
+      grad.addColorStop(0.38, "#b8e4ff"); // 粉嫩天藍
+      grad.addColorStop(0.66, "#fff1c9"); // 溫柔奶油黃
+      grad.addColorStop(0.84, "#ffe0dc"); // 蜜桃粉橘
+      grad.addColorStop(1.0, "#ffd8be");  // 暖陽地平線
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, 512, 512);
+      const tex = new THREE.CanvasTexture(c);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      return tex;
+    }
+
+    function createSoftGrassTexture() {
+      const c = document.createElement("canvas");
+      c.width = 256; c.height = 256;
+      const ctx = c.getContext("2d");
+      ctx.fillStyle = "#b7e49e"; // 柔和嫩抹茶綠
+      ctx.fillRect(0, 0, 256, 256);
+      for (let i = 0; i < 600; i++) {
+        ctx.fillStyle = Math.random() > 0.5 ? "#a7da8c" : "#c8edb3";
+        ctx.beginPath();
+        ctx.arc(Math.random() * 256, Math.random() * 256, 4 + Math.random() * 6, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      const tex = new THREE.CanvasTexture(c);
+      tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+      tex.repeat.set(14, 14);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      return tex;
+    }
+
+    function createPastelCrateTexture() {
+      const c = document.createElement("canvas");
+      c.width = 256; c.height = 256;
+      const ctx = c.getContext("2d");
+      ctx.fillStyle = "#f2cfb1"; // 暖奶油木色
+      ctx.fillRect(0, 0, 256, 256);
+      ctx.strokeStyle = "#d9ad8b";
+      ctx.lineWidth = 6;
+      for (let y = 0; y <= 256; y += 64) {
+        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(256, y); ctx.stroke();
+      }
+      ctx.strokeStyle = "#dfa87e";
+      ctx.lineWidth = 22;
+      ctx.strokeRect(11, 11, 234, 234);
+      ctx.fillStyle = "#fff5ea";
+      ctx.beginPath(); ctx.arc(128, 128, 28, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#f2a699";
+      ctx.beginPath(); ctx.arc(128, 128, 12, 0, Math.PI * 2); ctx.fill();
+      const tex = new THREE.CanvasTexture(c);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      return tex;
+    }
+
+    function createPicnicTexture() {
+      const c = document.createElement("canvas");
+      c.width = 128; c.height = 128;
+      const ctx = c.getContext("2d");
+      ctx.fillStyle = "#fffaf2";
+      ctx.fillRect(0, 0, 128, 128);
+      ctx.fillStyle = "#f7b2a8";
+      for (let x = 0; x < 128; x += 32) ctx.fillRect(x, 0, 16, 128);
+      ctx.fillStyle = "rgba(247, 178, 168, 0.55)";
+      for (let y = 0; y < 128; y += 32) ctx.fillRect(0, y, 128, 16);
+      const tex = new THREE.CanvasTexture(c);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      return tex;
+    }
+
+    function createHouseWindowTexture() {
+      const c = document.createElement("canvas");
+      c.width = 128; c.height = 128;
+      const ctx = c.getContext("2d");
+      ctx.fillStyle = "#a3d8f4"; ctx.fillRect(0, 0, 128, 128);
+      ctx.strokeStyle = "#fff8ee"; ctx.lineWidth = 14;
+      ctx.strokeRect(7, 7, 114, 114);
+      ctx.beginPath();
+      ctx.moveTo(64, 0); ctx.lineTo(64, 128);
+      ctx.moveTo(0, 64); ctx.lineTo(128, 64);
+      ctx.stroke();
+      const tex = new THREE.CanvasTexture(c);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      return tex;
+    }
+
+    // 繪本感卡通材質快捷函式
+    function toonMat(color, opts = {}) {
+      return new THREE.MeshToonMaterial({ color, ...opts });
+    }
+
+    // =====================================================================
+    // 2. Three.js 治癒系場景建置（比例縮小、視野開闊）
+    // =====================================================================
+    const canvas = document.getElementById("gameCanvas");
+    const scene = new THREE.Scene();
+    scene.fog = new THREE.Fog(0xfff1dc, 48, 175);
+
+    const camera = new THREE.PerspectiveCamera(72, window.innerWidth / window.innerHeight, 0.1, 300);
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+    // 治癒系漸層天空與暖陽
+    const skyDome = new THREE.Mesh(
+      new THREE.SphereGeometry(210, 32, 24),
+      new THREE.MeshBasicMaterial({ map: createHealingSkyTexture(), side: THREE.BackSide })
+    );
+    scene.add(skyDome);
+
+    const sunOrb = new THREE.Mesh(
+      new THREE.SphereGeometry(11, 24, 24),
+      new THREE.MeshBasicMaterial({ color: 0xfff8d1 })
+    );
+    sunOrb.position.set(78, 62, -110);
+    scene.add(sunOrb);
+
+    // 柔和暖色打光（消除刺眼陰影）
+    scene.add(new THREE.HemisphereLight(0xfff6e5, 0xa8d594, 0.95));
+    const sunLight = new THREE.DirectionalLight(0xfff1d6, 0.85);
+    sunLight.position.set(35, 52, 28);
+    sunLight.castShadow = true;
+    sunLight.shadow.mapSize.width = 1024;
+    sunLight.shadow.mapSize.height = 1024;
+    const sd = 48;
+    sunLight.shadow.camera.left = -sd; sunLight.shadow.camera.right = sd;
+    sunLight.shadow.camera.top = sd; sunLight.shadow.camera.bottom = -sd;
+    scene.add(sunLight);
+
+    const HALF_MAP = 40;
+
+    // 奶油沙灘底座
+    const sandBase = new THREE.Mesh(
+      new THREE.CylinderGeometry(58, 64, 1.4, 48),
+      toonMat(0xfae8c8)
+    );
+    sandBase.position.y = -1.05; sandBase.receiveShadow = true;
+    scene.add(sandBase);
+
+    // 嫩抹茶草地戰場
+    const floor = new THREE.Mesh(
+      new THREE.BoxGeometry(HALF_MAP * 2, 0.4, HALF_MAP * 2),
+      toonMat(0xffffff, { map: createSoftGrassTexture() })
+    );
+    floor.position.y = -0.2; floor.receiveShadow = true;
+    scene.add(floor);
+
+    // 清澈粉藍湖面
+    const water = new THREE.Mesh(
+      new THREE.PlaneGeometry(340, 340),
+      toonMat(0x9bd7f5)
+    );
+    water.rotation.x = -Math.PI / 2; water.position.y = -1.25;
+    scene.add(water);
+
+    const platforms = [];
+    const crateMat = toonMat(0xffffff, { map: createPastelCrateTexture() });
+    const stoneMat = toonMat(0xf7eee0);
+    const roofPinkMat = toonMat(0xf29f91);
+    const creamWallMat = toonMat(0xfff7ea);
+
+    function addSolidPlatform(x, yBase, z, w, h, d, material) {
+      const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), material);
+      mesh.position.set(x, yBase + h / 2, z);
+      mesh.castShadow = true; mesh.receiveShadow = true;
+      scene.add(mesh);
+      platforms.push({ minX: x - w / 2, maxX: x + w / 2, minZ: z - d / 2, maxZ: z + d / 2, minY: yBase, maxY: yBase + h });
+    }
+
+    // 治癒系童話小屋（放在戰場外圍，精緻不擋視線）
+    function addCozyCottage(x, z, rotY = 0) {
+      const g = new THREE.Group();
+      const wall = new THREE.Mesh(new THREE.BoxGeometry(5.6, 3.6, 4.8), creamWallMat);
+      wall.position.y = 1.8; wall.castShadow = true;
+      const roof = new THREE.Mesh(new THREE.ConeGeometry(4.6, 2.8, 4), roofPinkMat);
+      roof.position.y = 4.95; roof.rotation.y = Math.PI / 4; roof.castShadow = true;
+      const win = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 1.5), new THREE.MeshBasicMaterial({ map: createHouseWindowTexture() }));
+      win.position.set(0, 2.0, 2.42);
+      const door = new THREE.Mesh(new THREE.BoxGeometry(1.1, 1.9, 0.12), toonMat(0xdca988));
+      door.position.set(-1.5, 0.95, 2.4);
+      const chimney = new THREE.Mesh(new THREE.BoxGeometry(0.85, 2.0, 0.85), toonMat(0xf0d5bf));
+      chimney.position.set(1.6, 4.8, -0.6);
+      g.add(wall, roof, win, door, chimney);
+      g.position.set(x, 0, z);
+      g.rotation.y = rotY;
+      scene.add(g);
+      platforms.push({ minX: x - 2.9, maxX: x + 2.9, minZ: z - 2.6, maxZ: z + 2.6, minY: 0, maxY: 5.2 });
+    }
+
+    // 圓潤蓬鬆治癒系小樹（取代尖銳三角樹）
+    function addFluffyTree(x, z, scale = 1) {
+      const g = new THREE.Group();
+      const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.34, 1.8, 10), toonMat(0xd8b190));
+      trunk.position.y = 0.9; trunk.castShadow = true;
+      const leafMat = toonMat(Math.random() > 0.3 ? 0x93d49b : 0xb5e4a2);
+      const c1 = new THREE.Mesh(new THREE.SphereGeometry(1.35, 14, 14), leafMat); c1.position.set(0, 2.5, 0); c1.castShadow = true;
+      const c2 = new THREE.Mesh(new THREE.SphereGeometry(1.0, 14, 14), leafMat); c2.position.set(0.85, 2.2, 0.4); c2.castShadow = true;
+      const c3 = new THREE.Mesh(new THREE.SphereGeometry(0.95, 14, 14), leafMat); c3.position.set(-0.8, 2.1, -0.35); c3.castShadow = true;
+      g.add(trunk, c1, c2, c3);
+      g.position.set(x, 0, z);
+      g.scale.setScalar(scale);
+      scene.add(g);
+      platforms.push({ minX: x - 0.4 * scale, maxX: x + 0.4 * scale, minZ: z - 0.4 * scale, maxZ: z + 0.4 * scale, minY: 0, maxY: 3.5 * scale });
+    }
+
+    // 精緻小花海（低矮粉嫩，不擋視線）
+    function addFlowerPatch(x, z) {
+      const colors = [0xffb3c6, 0xffe599, 0xffffff, 0xcab8ff, 0xffcc99];
+      for (let i = 0; i < 6; i++) {
+        const fx = x + (Math.random() - 0.5) * 3.0;
+        const fz = z + (Math.random() - 0.5) * 3.0;
+        const flower = new THREE.Mesh(
+          new THREE.DodecahedronGeometry(0.18 + Math.random() * 0.08),
+          new THREE.MeshBasicMaterial({ color: colors[Math.floor(Math.random() * colors.length)] })
+        );
+        flower.position.set(fx, 0.16, fz);
+        scene.add(flower);
+      }
+    }
+
+    // 野餐墊裝飾
+    function addPicnicBlanket(x, z) {
+      const blanket = new THREE.Mesh(
+        new THREE.BoxGeometry(3.8, 0.05, 3.0),
+        toonMat(0xffffff, { map: createPicnicTexture() })
+      );
+      blanket.position.set(x, 0.03, z);
+      scene.add(blanket);
+    }
+
+    // 戰場配置：全面縮小掩體高度與體積，視野超開闊！
+    addSolidPlatform(0, 0, 0, 7.5, 0.8, 7.5, stoneMat); // 低矮中央小廣場
+    addSolidPlatform(-14, 0, 0, 4.8, 2.0, 6.0, crateMat); // 小瞭望台
+    addSolidPlatform(-14, 0, 4.5, 3.2, 1.0, 2.4, stoneMat);
+    addSolidPlatform(14, 0, 0, 4.8, 2.0, 6.0, crateMat);
+    addSolidPlatform(14, 0, -4.5, 3.2, 1.0, 2.4, stoneMat);
+
+    // 小巧低矮掩體箱（高度只有 1.2～1.4，方便看清楚對手）
+    [
+      [-7,-11, 2.0, 1.2, 2.0], [7,-11, 2.0, 1.2, 2.0],
+      [-7, 11, 2.0, 1.2, 2.0], [7, 11, 2.0, 1.2, 2.0],
+      [0, -20, 3.6, 1.3, 1.6], [0, 20, 3.6, 1.3, 1.6]
+    ].forEach(([x,z,w,h,d]) => addSolidPlatform(x, 0, z, w, h, d, crateMat));
+
+    // 童話小屋、野餐墊、蓬鬆小樹、花海
+    addCozyCottage(-24, -22, 0.45);
+    addCozyCottage(24, 22, -2.65);
+    addPicnicBlanket(-10, -20);
+    addPicnicBlanket(10, 20);
+
+    [[-26,18],[26,-18],[-28,-8],[28,8],[-18,28],[18,-28],[-32,30],[32,-30]].forEach(([x,z]) => addFluffyTree(x, z, 0.95 + Math.random() * 0.3));
+    [[-9,-5],[9,-5],[-9,5],[9,5],[-18,-10],[18,10],[5,16],[-5,-16],[15,24],[-15,-24]].forEach(([x,z]) => addFlowerPatch(x, z));
+
+    // 蓬鬆粉白雲朵
+    [[-25,30,-42],[28,35,-50],[0,32,48],[-42,28,25],[42,30,18]].forEach(([x,y,z]) => {
+      const cg = new THREE.Group();
+      const cm = new THREE.MeshBasicMaterial({ color: 0xfffdf9 });
+      [[0,0,0,4.2],[3.2,-0.4,0,3.0],[-3.2,-0.3,0,3.2],[1.2,1.5,0,2.5]].forEach(([cx,cy,cz,r]) => {
+        const s = new THREE.Mesh(new THREE.SphereGeometry(r, 12, 12), cm);
+        s.position.set(cx, cy, cz); cg.add(s);
+      });
+      cg.position.set(x, y, z); scene.add(cg);
+    });
+
+    // 精準縮小的「四葉草風場彈跳墊」（半徑縮小到 1.05！）
+    const jumpPads = [];
+    function addJumpPad(x, z) {
+      const mesh = new THREE.Mesh(
+        new THREE.CylinderGeometry(1.0, 1.1, 0.16, 20),
+        toonMat(0x8ae0a5)
+      );
+      mesh.position.set(x, 0.08, z); scene.add(mesh);
+      const ring = new THREE.Mesh(
+        new THREE.TorusGeometry(0.95, 0.07, 8, 20),
+        new THREE.MeshBasicMaterial({ color: 0xe6ffee })
+      );
+      ring.rotation.x = Math.PI / 2; ring.position.set(x, 0.3, z); scene.add(ring);
+      jumpPads.push({ x, z, r: 1.05, ring });
+    }
+    addJumpPad(-8.5, 0); addJumpPad(8.5, 0);
+
+    // 小巧紅色炸藥罐
+    const barrels = [];
+    function spawnBarrel(x, z) {
+      const mesh = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.42, 0.42, 0.95, 16),
+        toonMat(0xf08578)
+      );
+      mesh.position.set(x, 0.48, z); mesh.castShadow = true;
+      scene.add(mesh);
+      barrels.push({ mesh, active: true, x, z });
+    }
+    spawnBarrel(-4, -7); spawnBarrel(4, -7); spawnBarrel(-4, 7); spawnBarrel(4, 7);
+
+    // =====================================================================
+    // 3. 對手 3D 模型（放大到清楚可愛的 0.95 黃金比例！）
+    // =====================================================================
+    const enemyGroup = new THREE.Group();
+    const eBody = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.68, 1.25, 18), toonMat(0x84c1e8));
+    eBody.position.y = 0.72; eBody.castShadow = true;
+    const eHead = new THREE.Mesh(new THREE.SphereGeometry(0.6, 20, 20), toonMat(0xfff9f2));
+    eHead.position.y = 1.78; eHead.castShadow = true;
+    const eyeMat = new THREE.MeshBasicMaterial({ color: 0x5c4338 });
+    const eyeL = new THREE.Mesh(new THREE.SphereGeometry(0.08, 8, 8), eyeMat); eyeL.position.set(-0.22, 1.82, 0.52);
+    const eyeR = eyeL.clone(); eyeR.position.x = 0.22;
+    const blushMat = new THREE.MeshBasicMaterial({ color: 0xffada8 });
+    const blushL = new THREE.Mesh(new THREE.CircleGeometry(0.1, 10), blushMat); blushL.position.set(-0.34, 1.68, 0.5); blushL.rotation.y = -0.35;
+    const blushR = blushL.clone(); blushR.position.x = 0.34; blushR.rotation.y = 0.35;
+    const hat = new THREE.Mesh(new THREE.ConeGeometry(0.75, 0.85, 18), toonMat(0xf08a7e));
+    hat.position.y = 2.48; hat.castShadow = true;
+    const hatBrim = new THREE.Mesh(new THREE.CylinderGeometry(0.92, 0.92, 0.09, 20), toonMat(0xf08a7e));
+    hatBrim.position.y = 2.12;
+    enemyGroup.add(eBody, eHead, eyeL, eyeR, blushL, blushR, hat, hatBrim);
+    enemyGroup.scale.setScalar(0.95);
+    enemyGroup.position.set(0, 0, -22);
+    scene.add(enemyGroup);
+
+    // 奶油馬卡龍步槍（治癒系配色）
+    const gunGroup = new THREE.Group();
+    const whiteBody = toonMat(0xfff7ec);
+    const peachMat = toonMat(0xf29f91);
+    const goldMat = toonMat(0xf7d488);
+    const receiver = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.13, 0.5), whiteBody);
+    const barrel = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.03, 0.4, 12), toonMat(0x9ca3af));
+    barrel.rotation.x = Math.PI / 2; barrel.position.set(0, 0.03, -0.42);
+    const guard = new THREE.Mesh(new THREE.BoxGeometry(0.125, 0.085, 0.26), peachMat);
+    guard.position.set(0, 0.01, -0.2);
+    const scope = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.2, 12), goldMat);
+    scope.rotation.x = Math.PI / 2; scope.position.set(0, 0.1, -0.02);
+    const mag = new THREE.Mesh(new THREE.BoxGeometry(0.055, 0.18, 0.09), peachMat);
+    mag.position.set(0, -0.13, -0.06); mag.rotation.x = 0.2;
+    const muzzleFlash = new THREE.Mesh(new THREE.OctahedronGeometry(0.11, 0), new THREE.MeshBasicMaterial({ color: 0xfff3a1 }));
+    muzzleFlash.position.set(0, 0.03, -0.66); muzzleFlash.visible = false;
+    gunGroup.add(receiver, barrel, guard, scope, mag, muzzleFlash);
+    gunGroup.position.set(0.36, -0.28, -0.62);
+    camera.add(gunGroup);
+    scene.add(camera);
+
+    // =====================================================================
+    // 4. 物理、碰撞防穿模與開局倒數
+    // =====================================================================
+    let mode = "none";
+    let isGameActive = false;
+    let isCountingDown = false;
+    let countdownTimer = null;
+
+    let yaw = 0, pitch = 0;
+    const PLAYER_RADIUS = 0.65;
+    const EYE_HEIGHT = 1.65;
+    const GRAVITY = 0.015;
+    let playerPos = new THREE.Vector3(0, EYE_HEIGHT, 22);
+    let playerVelY = 0;
+    let isOnGround = true;
+
+    let aiPos = new THREE.Vector3(0, 0, -22);
+    let aiVelY = 0;
+    let aiShootTimer = 0;
+
+    let myHp = 100, enemyHp = 100;
+    let lastShootTime = 0;
+    let walkBob = 0;
+    const keys = {};
+    const bullets = [];
+    const particles = [];
+
+    function hitsAnyPlatform(pos, r = 0.15) {
+      for (const p of platforms) {
+        if (pos.x >= p.minX - r && pos.x <= p.maxX + r && pos.z >= p.minZ - r && pos.z <= p.maxZ + r && pos.y >= p.minY - r && pos.y <= p.maxY + r) {
+          return true;
+        }
+      }
+      return false;
+    }
+
+    function resolveHorizontalPlatforms(pos, radius, feetY) {
+      pos.x = Math.max(-HALF_MAP + 1, Math.min(HALF_MAP - 1, pos.x));
+      pos.z = Math.max(-HALF_MAP + 1, Math.min(HALF_MAP - 1, pos.z));
+      for (const p of platforms) {
+        if (feetY < p.maxY - 0.3) {
+          const closestX = Math.max(p.minX, Math.min(pos.x, p.maxX));
+          const closestZ = Math.max(p.minZ, Math.min(pos.z, p.maxZ));
+          const dx = pos.x - closestX;
+          const dz = pos.z - closestZ;
+          const distSq = dx * dx + dz * dz;
+          if (distSq < radius * radius) {
+            const dist = Math.sqrt(distSq) || 0.001;
+            const overlap = radius - dist;
+            pos.x += (dx / dist) * overlap;
+            pos.z += (dz / dist) * overlap;
           }
         }
       }
     }
-  </script>
 
-  <style>
-    body {
-      background: radial-gradient(circle at top, #FFF4EE 0%, #FFE8E0 55%, #F9D8CE 100%);
-      font-family: 'Fredoka', 'Noto Sans TC', sans-serif;
-      color: #5D4037;
-      min-height: 100vh;
-      overflow-x: hidden;
+    function spawnBullet(pos, dir, owner) {
+      const isMine = owner === "player";
+      const mesh = new THREE.Mesh(
+        new THREE.SphereGeometry(0.14, 10, 10),
+        new THREE.MeshBasicMaterial({ color: isMine ? 0xffe484 : 0x7dbde8 })
+      );
+      mesh.position.copy(pos); scene.add(mesh);
+      bullets.push({ mesh, vel: dir.clone().multiplyScalar(1.35), owner, life: 95 });
     }
 
-    /* 背景漂浮星光與四葉草 */
-    .floating-bg {
-      position: fixed;
-      inset: 0;
-      pointer-events: none;
-      z-index: 0;
-      overflow: hidden;
-    }
-    .float-item {
-      position: absolute;
-      bottom: -50px;
-      animation: floatUp 12s infinite linear;
-      opacity: 0.65;
-    }
-    @keyframes floatUp {
-      0% { transform: translateY(0) rotate(0deg); opacity: 0.8; }
-      100% { transform: translateY(-110vh) rotate(360deg); opacity: 0; }
+    function spawnExplosion(pos, colorHex, count = 12) {
+      for (let i = 0; i < count; i++) {
+        const p = new THREE.Mesh(
+          new THREE.SphereGeometry(0.1 + Math.random() * 0.1, 6, 6),
+          new THREE.MeshBasicMaterial({ color: i % 2 === 0 ? colorHex : 0xfff5c0 })
+        );
+        p.position.copy(pos); scene.add(p);
+        particles.push({
+          mesh: p,
+          vel: new THREE.Vector3((Math.random() - 0.5) * 0.32, Math.random() * 0.22 + 0.05, (Math.random() - 0.5) * 0.32),
+          life: 20
+        });
+      }
     }
 
-    /* 塔羅牌 3D 翻轉效果 */
-    .tarot-card-slot {
-      perspective: 1000px;
-      cursor: pointer;
+    function updatePlayerPhysics() {
+      const moveSpeed = 0.13;
+      const forward = new THREE.Vector3(-Math.sin(yaw), 0, -Math.cos(yaw));
+      const right = new THREE.Vector3(Math.cos(yaw), 0, -Math.sin(yaw));
+      let moving = false;
+
+      if (keys["w"] || keys["arrowup"]) { playerPos.addScaledVector(forward, moveSpeed); moving = true; }
+      if (keys["s"] || keys["arrowdown"]) { playerPos.addScaledVector(forward, -moveSpeed); moving = true; }
+      if (keys["d"] || keys["arrowright"]) { playerPos.addScaledVector(right, moveSpeed); moving = true; }
+      if (keys["a"] || keys["arrowleft"]) { playerPos.addScaledVector(right, -moveSpeed); moving = true; }
+
+      playerVelY -= GRAVITY;
+      playerPos.y += playerVelY;
+
+      let groundY = 0;
+      const feetY = playerPos.y - EYE_HEIGHT;
+      for (const p of platforms) {
+        const insideXZ = playerPos.x > p.minX - PLAYER_RADIUS && playerPos.x < p.maxX + PLAYER_RADIUS && playerPos.z > p.minZ - PLAYER_RADIUS && playerPos.z < p.maxZ + PLAYER_RADIUS;
+        if (insideXZ && feetY >= p.maxY - 0.65 && playerVelY <= 0) groundY = Math.max(groundY, p.maxY);
+      }
+
+      resolveHorizontalPlatforms(playerPos, PLAYER_RADIUS, feetY);
+
+      if (playerPos.y - EYE_HEIGHT <= groundY) {
+        playerPos.y = groundY + EYE_HEIGHT; playerVelY = 0; isOnGround = true;
+      } else { isOnGround = false; }
+
+      for (const jp of jumpPads) {
+        if (Math.hypot(playerPos.x - jp.x, playerPos.z - jp.z) < jp.r && Math.abs(feetY) < 0.5) {
+          playerVelY = 0.36; isOnGround = false;
+        }
+      }
+
+      const ex = playerPos.x - enemyGroup.position.x;
+      const ez = playerPos.z - enemyGroup.position.z;
+      const eDistSq = ex * ex + ez * ez;
+      if (eDistSq < 1.35 * 1.35 && Math.abs(feetY - enemyGroup.position.y) < 1.9) {
+        const eDist = Math.sqrt(eDistSq) || 0.001;
+        const push = 1.35 - eDist;
+        playerPos.x += (ex / eDist) * push;
+        playerPos.z += (ez / eDist) * push;
+      }
+      enemyGroup.visible = Math.hypot(playerPos.x - enemyGroup.position.x, playerPos.z - enemyGroup.position.z) > 1.0;
+
+      if (moving && isOnGround) walkBob += 0.14;
+      gunGroup.position.y = -0.28 + Math.sin(walkBob) * 0.012;
+      gunGroup.position.z += (-0.62 - gunGroup.position.z) * 0.22;
+
+      camera.position.copy(playerPos);
+      camera.rotation.order = "YXZ";
+      camera.rotation.y = yaw;
+      camera.rotation.x = pitch;
     }
-    .tarot-card-inner {
-      position: relative;
-      width: 100%;
-      height: 100%;
-      transition: transform 0.7s cubic-bezier(0.34, 1.56, 0.64, 1);
-      transform-style: preserve-3d;
-    }
-    .tarot-card-slot:hover .tarot-card-inner {
-      transform: translateY(-10px) scale(1.04);
-    }
-    .tarot-card-slot.flipped .tarot-card-inner {
-      transform: rotateY(180deg);
-    }
-    .tarot-face {
-      position: absolute;
-      inset: 0;
-      backface-visibility: hidden;
-      border-radius: 18px;
-      overflow: hidden;
-    }
-    .tarot-back {
-      background: linear-gradient(135deg, #D9534F 0%, #9B3B5A 55%, #3B2854 100%);
-      border: 3px solid #F5C26B;
-      box-shadow: 0 10px 20px rgba(217, 83, 79, 0.25);
-    }
-    .tarot-front {
-      background: #FFFDF9;
-      border: 3px solid #D9534F;
-      transform: rotateY(180deg);
-      box-shadow: 0 12px 25px rgba(93, 64, 55, 0.2);
+
+    function updateAI() {
+      const toPlayerX = playerPos.x - aiPos.x;
+      const toPlayerZ = playerPos.z - aiPos.z;
+      const dist = Math.hypot(toPlayerX, toPlayerZ) || 1;
+      enemyGroup.rotation.y = Math.atan2(toPlayerX, toPlayerZ);
+
+      const speed = 0.07;
+      if (dist > 15) { aiPos.x += (toPlayerX / dist) * speed; aiPos.z += (toPlayerZ / dist) * speed; }
+      else {
+        const strafe = Math.sin(Date.now() * 0.0016) > 0 ? 1 : -1;
+        aiPos.x += (-toPlayerZ / dist) * speed * strafe;
+        aiPos.z += (toPlayerX / dist) * speed * strafe;
+      }
+      resolveHorizontalPlatforms(aiPos, 0.75, aiPos.y);
+
+      aiVelY -= GRAVITY;
+      aiPos.y = Math.max(0, aiPos.y + aiVelY);
+      if (aiPos.y === 0) aiVelY = 0;
+      enemyGroup.position.copy(aiPos);
+
+      aiShootTimer++;
+      if (aiShootTimer > 82) {
+        aiShootTimer = 0;
+        const start = new THREE.Vector3(aiPos.x, aiPos.y + 1.35, aiPos.z);
+        const target = new THREE.Vector3(playerPos.x, playerPos.y - 0.15, playerPos.z);
+        spawnBullet(start, target.sub(start).normalize(), "enemy");
+      }
     }
 
-    /* 魔法陣緩慢旋轉 */
-    @keyframes spinSlow {
-      from { transform: rotate(0deg); }
-      to { transform: rotate(360deg); }
+    window.addEventListener("keydown", (e) => {
+      if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", " "].includes(e.key)) e.preventDefault();
+      const k = e.key.toLowerCase(); keys[k] = true;
+      if (!isGameActive || isCountingDown) return;
+      if (e.key === " " && isOnGround) { playerVelY = 0.28; isOnGround = false; }
+      if (k === "f") tryShoot();
+    });
+    window.addEventListener("keyup", (e) => { keys[e.key.toLowerCase()] = false; });
+
+    canvas.addEventListener("click", () => {
+      if (!isGameActive) return;
+      if (document.pointerLockElement !== canvas) canvas.requestPointerLock();
+      else if (!isCountingDown) tryShoot();
+    });
+
+    window.addEventListener("mousemove", (e) => {
+      if (document.pointerLockElement !== canvas || !isGameActive) return;
+      yaw -= e.movementX * 0.0022;
+      pitch = Math.max(-Math.PI / 3.2, Math.min(Math.PI / 3.2, pitch - e.movementY * 0.0022));
+    });
+
+    window.addEventListener("resize", () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    function tryShoot() {
+      const now = Date.now();
+      if (now - lastShootTime < 180) return;
+      lastShootTime = now;
+      const dir = new THREE.Vector3(0, 0, -1).applyEuler(new THREE.Euler(pitch, yaw, 0, "YXZ"));
+      const startPos = playerPos.clone().add(dir.clone().multiplyScalar(0.9));
+      spawnBullet(startPos, dir, "player");
+      gunGroup.position.z = -0.52;
+      muzzleFlash.visible = true;
+      setTimeout(() => muzzleFlash.visible = false, 55);
+      if (mode === "p2p" && conn && conn.open) {
+        conn.send({ type: "bullet", pos: { x: startPos.x, y: startPos.y, z: startPos.z }, dir: { x: dir.x, y: dir.y, z: dir.z } });
+      }
     }
-    .magic-ring {
-      animation: spinSlow 24s linear infinite;
-    }
 
-    .glass-box {
-      background: rgba(255, 255, 255, 0.92);
-      backdrop-filter: blur(10px);
-      border: 3px solid #FADBD8;
-      box-shadow: 0 14px 30px rgba(217, 83, 79, 0.14);
-    }
-  </style>
-</head>
-<body class="py-6 px-4 flex flex-col items-center justify-between relative">
-
-  <!-- 背景飄浮魔法元素 -->
-  <div class="floating-bg">
-    <div class="float-item left-[10%] text-xl" style="animation-duration: 11s;">🍀</div>
-    <div class="float-item left-[25%] text-lg" style="animation-duration: 14s; animation-delay: 2s;">✨</div>
-    <div class="float-item left-[45%] text-2xl" style="animation-duration: 10s; animation-delay: 4s;">🔮</div>
-    <div class="float-item left-[68%] text-xl" style="animation-duration: 15s; animation-delay: 1s;">🍀</div>
-    <div class="float-item left-[85%] text-lg" style="animation-duration: 12s; animation-delay: 3s;">💣</div>
-  </div>
-
-  <main class="w-full max-w-4xl relative z-10 flex flex-col items-center">
-
-    <!-- 頂部占卜屋招牌與可莉大頭貼 -->
-    <header class="glass-box w-full rounded-3xl p-6 mb-6 text-center relative overflow-hidden">
-      <div class="relative w-24 h-24 mx-auto mb-3">
-        <!-- 旋轉魔法陣光環 -->
-        <div class="absolute -inset-2 rounded-full border-2 border-dashed border-klee-gold magic-ring"></div>
-        <div class="w-full h-full rounded-full border-4 border-klee-red overflow-hidden bg-red-50 shadow-md relative z-10">
-          <img src="klee.jpg" onerror="this.src='https://api.dicebear.com/7.x/bottts-neutral/svg?seed=KleeTarot&backgroundColor=ffb7b2'" alt="占卜師可莉" class="w-full h-full object-cover">
-        </div>
-        <span class="absolute -bottom-1 -right-2 z-20 bg-klee-red text-white text-[11px] font-bold px-2.5 py-0.5 rounded-full border-2 border-white shadow">
-          見習占卜師 🔮
-        </span>
-      </div>
-
-      <h1 class="text-2xl sm:text-3xl font-extrabold text-klee-red font-cute tracking-wide">
-        可莉の星落湖塔羅占卜屋 🍀
-      </h1>
-      <p id="kleeSpeech" class="mt-2 inline-block bg-red-50 text-klee-brown text-xs sm:text-sm font-bold px-4 py-1.5 rounded-full border border-red-200">
-        ✨「嗒嗒嗒～想算算看今天的運氣嗎？可莉幫你用嘟嘟可水晶球占卜喔！」✨
-      </p>
-    </header>
-
-    <!-- 步驟一：輸入名字與占卜主題 -->
-    <section id="stepSetup" class="glass-box w-full max-w-lg rounded-3xl p-6 sm:p-8 text-center transition-all">
-      <h2 class="text-lg font-extrabold text-klee-brown mb-4">🕯️ 第一步：告訴可莉你想占卜什麼？</h2>
-
-      <div class="space-y-4 text-left">
-        <div>
-          <label class="block text-xs font-bold text-klee-brown mb-1 ml-1">🧸 你的名字或暱稱</label>
-          <input type="text" id="seekerName" maxlength="12" placeholder="例如：旅行者、阿明"
-            class="w-full px-4 py-3 rounded-2xl border-2 border-red-200 focus:border-klee-red focus:outline-none font-bold bg-white" />
-        </div>
-
-        <div>
-          <label class="block text-xs font-bold text-klee-brown mb-1 ml-1">🔮 想占卜的方向</label>
-          <div class="grid grid-cols-2 gap-2.5" id="topicGroup">
-            <button type="button" data-topic="今日綜合運勢" class="topic-btn active py-2.5 px-3 rounded-2xl border-2 border-klee-red bg-klee-red text-white font-bold text-xs sm:text-sm transition">
-              🍀 今日綜合運勢
-            </button>
-            <button type="button" data-topic="期末歐趴與學業" class="topic-btn py-2.5 px-3 rounded-2xl border-2 border-red-200 bg-white text-klee-brown font-bold text-xs sm:text-sm hover:border-klee-red transition">
-              📚 期末歐趴學業
-            </button>
-            <button type="button" data-topic="寫程式除錯運" class="topic-btn py-2.5 px-3 rounded-2xl border-2 border-red-200 bg-white text-klee-brown font-bold text-xs sm:text-sm hover:border-klee-red transition">
-              💻 寫程式 Bug 運
-            </button>
-            <button type="button" data-topic="戀愛與人際桃花" class="topic-btn py-2.5 px-3 rounded-2xl border-2 border-red-200 bg-white text-klee-brown font-bold text-xs sm:text-sm hover:border-klee-red transition">
-              💖 戀愛與人際運
-            </button>
-          </div>
-        </div>
-
-        <button id="btnStartShuffle" type="button"
-          class="w-full py-3.5 mt-2 rounded-2xl bg-gradient-to-r from-klee-red to-klee-orange text-white font-black text-base shadow-lg hover:opacity-95 active:scale-95 transition">
-          🃏 開始洗牌並抽取命運塔羅！
-        </button>
-      </div>
-    </section>
-
-    <!-- 步驟二：6 張神秘塔羅牌陣 -->
-    <section id="stepDraw" class="hidden w-full text-center">
-      <div class="mb-5">
-        <span class="bg-klee-gold/40 text-klee-brown text-xs sm:text-sm font-extrabold px-4 py-1.5 rounded-full border border-klee-gold">
-          ✨ 默念你的問題，憑直覺點選 1 張可莉塔羅牌 ✨
-        </span>
-      </div>
-
-      <div id="cardsGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-4 sm:gap-6 max-w-2xl mx-auto px-2">
-        <!-- 由 JS 動態生成 6 張可翻轉塔羅牌 -->
-      </div>
-    </section>
-
-    <!-- 步驟三：解牌結果與專屬運勢圖卡下載 -->
-    <section id="stepResult" class="hidden glass-box w-full max-w-xl rounded-3xl p-6 sm:p-8 text-center mt-2">
-      <div class="inline-block px-3 py-1 rounded-full bg-red-100 text-klee-red text-xs font-black mb-2" id="resultTopicBadge">
-        今日綜合運勢
-      </div>
-
-      <div class="flex flex-col sm:flex-row items-center gap-5 bg-amber-50/70 p-5 rounded-2xl border-2 border-klee-gold/60 text-left">
-        <!-- 抽到的塔羅牌卡面 -->
-        <div class="w-36 h-52 shrink-0 rounded-2xl bg-white border-4 border-klee-red shadow-md flex flex-col items-center justify-between p-3 text-center">
-          <span id="resCardNum" class="text-[11px] font-black text-klee-red tracking-widest">ARCANA 0</span>
-          <div id="resCardEmoji" class="text-5xl my-1">💣</div>
-          <div>
-            <div id="resCardName" class="text-sm font-black text-klee-brown">蹦蹦炸彈</div>
-            <div id="resCardLuck" class="text-[11px] font-bold text-white bg-klee-red px-2 py-0.5 rounded-full mt-1">大吉 🔥</div>
-          </div>
-        </div>
-
-        <!-- 可莉解牌籤詩 -->
-        <div class="flex-1 space-y-2.5">
-          <h3 class="text-lg font-black text-klee-red" id="resHeadline">給旅行者的專屬指引：</h3>
-          <p class="text-sm text-klee-brown font-medium leading-relaxed" id="resMessage">
-            籤詩內容載入中...
-          </p>
-          <div class="pt-2 border-t border-red-200/70 flex flex-wrap gap-2 text-xs font-bold">
-            <span class="bg-white px-2.5 py-1 rounded-lg border border-red-100 text-klee-red" id="resLuckyItem">🎒 幸運物：嘟嘟可</span>
-            <span class="bg-white px-2.5 py-1 rounded-lg border border-amber-100 text-amber-700" id="resLuckyColor">🎨 幸運色：烈焰紅</span>
-          </div>
-        </div>
-      </div>
-
-      <!-- 雲端同步狀態提示 -->
-      <p id="syncStatusText" class="text-[11px] font-bold text-emerald-600 mt-3">
-        ☁️ 正在將這份好運記錄到星落湖雲端水晶球...
-      </p>
-
-      <!-- 隱藏的 Canvas 用來繪製可下載的護身符圖片 -->
-      <canvas id="talismanCanvas" width="600" height="840" class="hidden"></canvas>
-
-      <div class="flex flex-col sm:flex-row gap-3 mt-4">
-        <button id="btnDownloadCard" type="button"
-          class="flex-1 py-3 px-4 rounded-2xl bg-gradient-to-r from-klee-red to-klee-orange text-white font-black text-sm shadow-md hover:opacity-95 active:scale-95 transition">
-          📥 下載專屬可莉運勢護身符
-        </button>
-        <button id="btnReset" type="button"
-          class="py-3 px-5 rounded-2xl bg-stone-200 text-klee-brown font-bold text-sm hover:bg-stone-300 transition">
-          🔄 再占卜一次
-        </button>
-      </div>
-    </section>
-
-    <!-- 雲端即時動態牆：大家抽到了什麼牌 -->
-    <section class="glass-box w-full max-w-2xl rounded-3xl p-5 sm:p-6 mt-8">
-      <div class="flex items-center justify-between mb-3 pb-2 border-b border-red-100">
-        <div class="flex items-center gap-2">
-          <span class="text-lg">📜</span>
-          <h2 class="text-sm sm:text-base font-black text-klee-brown">星落湖即時占卜牆（最新 20 筆）</h2>
-        </div>
-        <button id="btnRefreshLogs" type="button"
-          class="text-xs font-bold text-klee-red bg-red-50 hover:bg-red-100 px-3 py-1 rounded-full border border-red-200 transition">
-          🔄 重新整理
-        </button>
-      </div>
-
-      <div id="liveLogsList" class="space-y-2 max-h-64 overflow-y-auto pr-1 text-left">
-        <div class="text-center text-xs text-stone-400 py-6 font-bold">
-          🔮 正在讀取星落湖水晶球裡的占卜紀錄...
-        </div>
-      </div>
-    </section>
-
-  </main>
-
-  <footer class="mt-8 text-center text-klee-brown/60 text-xs font-bold relative z-10">
-    © 2026 西風騎士團・可莉の星落湖塔羅占卜屋 | 期末專題作品
-  </footer>
-
-  <script>
     // =====================================================================
-    // Google Apps Script 後端 API 網址
+    // 5. 大廳、倒數與連線
     // =====================================================================
-    const GAS_API_URL = "https://script.google.com/macros/s/AKfycby_OrN7WL61FG50MSYAjaxgfORcu6ODkF1JoyCXa-07lQL6QDx9Sve2rwwt9ZwhlhYW/exec";
+    let peer = null, conn = null, roomCode = "";
+    const lobbyModal = document.getElementById("lobbyModal");
+    const hud = document.getElementById("hud");
+    const crosshair = document.getElementById("crosshair");
+    const resultModal = document.getElementById("resultModal");
+    const hitFlash = document.getElementById("hitFlash");
+    const countdownOverlay = document.getElementById("countdownOverlay");
+    const countdownText = document.getElementById("countdownText");
 
-    // 8 張原創可莉主題塔羅牌庫
-    const tarotDeck = [
-      {
-        num: "0 · THE BOMB",
-        name: "蹦蹦炸彈",
-        emoji: "💣",
-        luck: "超大吉 💥",
-        luckyItem: "蹦蹦小玩偶",
-        luckyColor: "火花烈焰紅",
-        advice: "你的靈感就像蹦蹦炸彈一樣威力十足！今天只要大膽把想法做出來，所有難題都會『砰！』一聲迎刃而解，連琴團長都會稱讚你喔！"
-      },
-      {
-        num: "I · THE CLOVER",
-        name: "幸運四葉草",
-        emoji: "🍀",
-        luck: "大吉 ✨",
-        luckyItem: "四葉草書籤",
-        luckyColor: "翡翠幸運綠",
-        advice: "可莉把最珍貴的四葉草分給你啦！今天不管遇到什麼小卡關，最後都會奇蹟似地順利過關，記得多微笑迎接好運氣！"
-      },
-      {
-        num: "III · THE DODOCO",
-        name: "暖心嘟嘟可",
-        emoji: "🧸",
-        luck: "吉 🌸",
-        luckyItem: "毛絨絨吊飾",
-        luckyColor: "奶油棉花白",
-        advice: "累的時候就抱抱身邊的好朋友或休息一下吧！今天適合跟夥伴一起合作，有人陪在身邊就會充滿無限勇氣。"
-      },
-      {
-        num: "VII · THE FISH BLAST",
-        name: "星落湖炸魚",
-        emoji: "🐟",
-        luck: "中吉 🌊",
-        luckyItem: "漁人吐司",
-        luckyColor: "晴空湖水藍",
-        advice: "今天會有意想不到的豐收！不過要小心別太張揚，低調把事情完成再去慶祝，才不會被抓去關禁閉喔～"
-      },
-      {
-        num: "X · WHEEL OF SPARKS",
-        name: "命運煙火輪",
-        emoji: "🎆",
-        luck: "大吉 🌟",
-        luckyItem: "閃亮亮貼紙",
-        luckyColor: "璀璨煙火金",
-        advice: "好運的齒輪開始轉動啦！之前努力準備的東西很快就會綻放出最漂亮的煙火，放心地往前衝吧！"
-      },
-      {
-        num: "XII · SOLITARY ROOM",
-        name: "禁閉室反省",
-        emoji: "🚪",
-        luck: "小吉 📝",
-        luckyItem: "騎士團守則",
-        luckyColor: "沈穩大地棕",
-        advice: "哎呀，今天稍微有點急躁囉！先停下腳步檢查一下細節（記得按 Ctrl+S 存檔！），靜下心來就能避開所有小失誤。"
-      },
-      {
-        num: "XVII · ALBEDO'S STAR",
-        name: "阿貝多之星",
-        emoji: "⭐",
-        luck: "大吉 🎨",
-        luckyItem: "素描筆記本",
-        luckyColor: "星辰粉筆白",
-        advice: "你的創造力正在閃閃發光！無論是寫程式還是做設計，今天都能畫出最完美的結構，按照自己的節奏前進就對了。"
-      },
-      {
-        num: "XIX · SUNSET SUN",
-        name: "日落果太陽",
-        emoji: "🍎",
-        luck: "超大吉 ☀️",
-        luckyItem: "冰涼日落果汁",
-        luckyColor: "暖陽珊瑚橘",
-        advice: "像太陽一樣溫暖又充滿活力的一天！你的熱情會感染周圍的每一個人，今天做任何決定都會得到滿滿的支持。"
-      }
-    ];
-
-    let selectedTopic = "今日綜合運勢";
-    let currentCard = null;
-    let currentUserName = "旅行者";
-    let hasPicked = false;
-
-    const stepSetup = document.getElementById("stepSetup");
-    const stepDraw = document.getElementById("stepDraw");
-    const stepResult = document.getElementById("stepResult");
-    const cardsGrid = document.getElementById("cardsGrid");
-    const kleeSpeech = document.getElementById("kleeSpeech");
-    const syncStatusText = document.getElementById("syncStatusText");
-    const liveLogsList = document.getElementById("liveLogsList");
-
-    // 載入之前輸入過的名字
-    const savedSeeker = localStorage.getItem("klee_tarot_name");
-    if (savedSeeker) {
-      document.getElementById("seekerName").value = savedSeeker;
+    function updateHpUI() {
+      document.getElementById("myHpText").textContent = myHp;
+      document.getElementById("myHpBar").style.width = `${myHp}%`;
+      document.getElementById("enemyHpText").textContent = enemyHp;
+      document.getElementById("enemyHpBar").style.width = `${enemyHp}%`;
     }
 
-    // 選擇占卜主題按鈕切換
-    document.querySelectorAll(".topic-btn").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        document.querySelectorAll(".topic-btn").forEach((b) => {
-          b.classList.remove("bg-klee-red", "text-white", "border-klee-red");
-          b.classList.add("bg-white", "text-klee-brown", "border-red-200");
-        });
-        btn.classList.remove("bg-white", "text-klee-brown", "border-red-200");
-        btn.classList.add("bg-klee-red", "text-white", "border-klee-red");
-        selectedTopic = btn.dataset.topic;
-      });
-    });
-
-    // 洗牌並進入抽牌畫面
-    document.getElementById("btnStartShuffle").addEventListener("click", () => {
-      const inputVal = document.getElementById("seekerName").value.trim();
-      currentUserName = inputVal || "可愛的旅行者";
-      localStorage.setItem("klee_tarot_name", currentUserName);
-      hasPicked = false;
-
-      // 隨機抽出 6 張不重複的牌放入牌陣
-      const shuffled = [...tarotDeck].sort(() => Math.random() - 0.5).slice(0, 6);
-
-      cardsGrid.innerHTML = "";
-      shuffled.forEach((card, index) => {
-        const slot = document.createElement("div");
-        slot.className = "tarot-card-slot h-44 sm:h-52 w-full";
-        slot.innerHTML = `
-          <div class="tarot-card-inner">
-            <!-- 牌背 -->
-            <div class="tarot-face tarot-back flex flex-col items-center justify-center p-3 text-white">
-              <div class="w-12 h-12 rounded-full border-2 border-klee-gold/80 flex items-center justify-center text-2xl mb-2 bg-white/10">
-                🍀
-              </div>
-              <span class="text-[11px] font-bold tracking-widest text-amber-200">KLEE TAROT</span>
-              <span class="text-[10px] text-white/70 mt-1">NO. 0${index + 1}</span>
-            </div>
-            <!-- 牌面 -->
-            <div class="tarot-face tarot-front flex flex-col items-center justify-between p-3 text-center">
-              <span class="text-[10px] font-black text-klee-red">${card.num}</span>
-              <div class="text-4xl">${card.emoji}</div>
-              <div>
-                <div class="text-xs font-black text-klee-brown">${card.name}</div>
-                <div class="text-[10px] font-bold text-klee-red mt-0.5">${card.luck}</div>
-              </div>
-            </div>
-          </div>
-        `;
-
-        slot.addEventListener("click", () => {
-          if (hasPicked) return;
-          hasPicked = true;
-          slot.classList.add("flipped");
-          currentCard = card;
-
-          kleeSpeech.textContent = `🎉「哇！${currentUserName} 抽到了【${card.name}】！快來看看籤詩吧！」🎉`;
-
-          // 將抽牌結果送到 Google Sheets 雲端儲存
-          saveDrawToCloud(currentUserName, selectedTopic, card);
-
-          setTimeout(() => {
-            showResult(card);
-          }, 850);
-        });
-
-        cardsGrid.appendChild(slot);
-      });
-
-      stepSetup.classList.add("hidden");
-      stepResult.classList.add("hidden");
-      stepDraw.classList.remove("hidden");
-      kleeSpeech.textContent = `🔮「牌洗好囉！${currentUserName}，選一張最有感覺的卡片吧～」🔮`;
-    });
-
-    // 顯示解牌結果
-    function showResult(card) {
-      document.getElementById("resultTopicBadge").textContent = `🔮 占卜主題：${selectedTopic}`;
-      document.getElementById("resCardNum").textContent = card.num;
-      document.getElementById("resCardEmoji").textContent = card.emoji;
-      document.getElementById("resCardName").textContent = card.name;
-      document.getElementById("resCardLuck").textContent = card.luck;
-      document.getElementById("resHeadline").textContent = `給 ${currentUserName} 的星落湖指引：`;
-      document.getElementById("resMessage").textContent = card.advice;
-      document.getElementById("resLuckyItem").textContent = `🎒 幸運物：${card.luckyItem}`;
-      document.getElementById("resLuckyColor").textContent = `🎨 幸運色：${card.luckyColor}`;
-
-      stepDraw.classList.add("hidden");
-      stepResult.classList.remove("hidden");
+    function damagePlayer(amount) {
+      myHp = Math.max(0, myHp - amount); updateHpUI();
+      hitFlash.style.opacity = "1"; setTimeout(() => hitFlash.style.opacity = "0", 160);
+      if (myHp <= 0) finishMatch(false);
     }
 
-    // 寫入一筆抽牌結果到 Google Sheets (POST)
-    async function saveDrawToCloud(userName, topic, card) {
-      syncStatusText.textContent = "☁️ 正在將這份好運記錄到星落湖雲端水晶球...";
-      syncStatusText.className = "text-[11px] font-bold text-amber-600 mt-3";
+    function damageEnemy(amount) {
+      enemyHp = Math.max(0, enemyHp - amount); updateHpUI();
+      if (enemyHp <= 0) finishMatch(true);
+    }
 
-      try {
-        const res = await fetch(GAS_API_URL, {
-          method: "POST",
-          body: JSON.stringify({
-            action: "draw",
-            userName: userName,
-            topic: topic,
-            cardName: card.name,
-            luck: card.luck,
-            emoji: card.emoji
-          })
-        });
-        const data = await res.json();
-        if (data.success) {
-          syncStatusText.textContent = "✅ 已成功記錄到星落湖雲端占卜牆！";
-          syncStatusText.className = "text-[11px] font-bold text-emerald-600 mt-3";
-          fetchCloudLogs();
+    function startCountdown() {
+      isCountingDown = true;
+      let count = 3;
+      countdownOverlay.classList.remove("hidden");
+      countdownText.textContent = count;
+      clearInterval(countdownTimer);
+      countdownTimer = setInterval(() => {
+        count--;
+        if (count > 0) countdownText.textContent = count;
+        else if (count === 0) countdownText.textContent = "開戰！";
+        else { clearInterval(countdownTimer); countdownOverlay.classList.add("hidden"); isCountingDown = false; }
+      }, 900);
+    }
+
+    function startMatch(selectedMode, isHost = true) {
+      mode = selectedMode;
+      myHp = 100; enemyHp = 100; updateHpUI();
+      barrels.forEach(b => { b.active = true; b.mesh.visible = true; });
+      bullets.forEach(b => scene.remove(b.mesh)); bullets.length = 0;
+
+      playerPos.set(0, EYE_HEIGHT, isHost ? 22 : -22); playerVelY = 0;
+      aiPos.set(0, 0, isHost ? -22 : 22); enemyGroup.position.copy(aiPos);
+      yaw = isHost ? 0 : Math.PI; pitch = 0;
+      camera.position.copy(playerPos); camera.rotation.order = "YXZ"; camera.rotation.y = yaw; camera.rotation.x = pitch;
+
+      isGameActive = true;
+      document.getElementById("hudRoom").textContent = mode === "ai" ? "單人 AI 對戰" : `房號 ${roomCode}`;
+      document.getElementById("enemyLabel").textContent = mode === "ai" ? "🤖 電腦 AI (HP)" : "🧸 朋友對手 (HP)";
+      lobbyModal.classList.add("hidden"); resultModal.classList.add("hidden");
+      hud.classList.remove("hidden"); crosshair.classList.remove("hidden");
+      startCountdown();
+    }
+
+    function finishMatch(iWon) {
+      isGameActive = false; isCountingDown = false; clearInterval(countdownTimer);
+      countdownOverlay.classList.add("hidden");
+      if (document.pointerLockElement === canvas) document.exitPointerLock();
+      document.getElementById("resultEmoji").textContent = iWon ? "🏆" : "💥";
+      document.getElementById("resultTitle").textContent = iWon ? "你贏了！" : "被打敗啦！";
+      resultModal.classList.remove("hidden");
+    }
+
+    document.getElementById("btnStartAI").addEventListener("click", () => startMatch("ai", true));
+    document.getElementById("btnRematch").addEventListener("click", () => {
+      if (mode === "p2p" && conn && conn.open) conn.send({ type: "rematch" });
+      startMatch(mode, playerPos.z >= 0);
+    });
+    document.getElementById("btnBackLobby").addEventListener("click", () => {
+      isGameActive = false; isCountingDown = false; clearInterval(countdownTimer);
+      countdownOverlay.classList.add("hidden"); resultModal.classList.add("hidden");
+      hud.classList.add("hidden"); crosshair.classList.add("hidden");
+      lobbyModal.classList.remove("hidden");
+    });
+
+    function setupConnection(connection, isHost) {
+      conn = connection;
+      conn.on("open", () => startMatch("p2p", isHost));
+      conn.on("data", (data) => {
+        if (data.type === "pos") { enemyGroup.position.set(data.x, data.y - EYE_HEIGHT, data.z); enemyGroup.rotation.y = data.yaw + Math.PI; }
+        else if (data.type === "bullet") spawnBullet(new THREE.Vector3(data.pos.x, data.pos.y, data.pos.z), new THREE.Vector3(data.dir.x, data.dir.y, data.dir.z), "enemy");
+        else if (data.type === "hit") damagePlayer(15);
+        else if (data.type === "rematch") startMatch("p2p", isHost);
+      });
+    }
+
+    document.getElementById("btnHost").addEventListener("click", () => {
+      roomCode = String(Math.floor(1000 + Math.random() * 9000));
+      document.getElementById("hostInfo").classList.remove("hidden");
+      document.getElementById("myRoomCode").textContent = roomCode;
+      peer = new Peer("klee-fps-" + roomCode);
+      peer.on("open", () => document.getElementById("hostStatus").textContent = "⏳ 房間已開啟，等待朋友輸入房號...");
+      peer.on("connection", (c) => setupConnection(c, true));
+    });
+
+    document.getElementById("btnJoin").addEventListener("click", () => {
+      roomCode = document.getElementById("inputRoomCode").value.trim().toUpperCase();
+      if (!roomCode) return;
+      document.getElementById("joinStatus").textContent = "🔌 連線中...";
+      peer = new Peer();
+      peer.on("open", () => setupConnection(peer.connect("klee-fps-" + roomCode), false));
+      peer.on("error", () => document.getElementById("joinStatus").textContent = "❌ 找不到房間！");
+    });
+
+    // =====================================================================
+    // 6. 主迴圈
+    // =====================================================================
+    let syncCounter = 0;
+
+    function animate() {
+      requestAnimationFrame(animate);
+      jumpPads.forEach(jp => { jp.ring.position.y = 0.3 + Math.sin(Date.now() * 0.006) * 0.14; });
+
+      if (isGameActive) {
+        if (!isCountingDown) {
+          updatePlayerPhysics();
+          if (mode === "ai") updateAI();
         } else {
-          syncStatusText.textContent = "⚠️ 雲端記錄稍有延遲，但不影響護身符下載喔！";
+          camera.position.copy(playerPos); camera.rotation.order = "YXZ"; camera.rotation.y = yaw; camera.rotation.x = pitch;
         }
-      } catch (err) {
-        console.error("雲端寫入錯誤:", err);
-        syncStatusText.textContent = "⚠️ 目前為離線模式，仍可正常下載護身符圖卡！";
-      }
-    }
-
-    // 讀取最新 20 筆抽牌動態 (GET)
-    async function fetchCloudLogs() {
-      try {
-        const res = await fetch(GAS_API_URL);
-        const data = await res.json();
-        if (data.success && Array.isArray(data.logs)) {
-          renderLogs(data.logs);
-        }
-      } catch (err) {
-        console.error("讀取雲端紀錄失敗:", err);
-      }
-    }
-
-    // 渲染即時動態牆列表（使用 textContent 防止 XSS）
-    function renderLogs(logs) {
-      if (logs.length === 0) {
-        liveLogsList.innerHTML = `
-          <div class="text-center text-xs text-stone-400 py-6 font-bold">
-            🌱 目前還沒有紀錄，快來當第一個抽牌的幸運兒吧！
-          </div>
-        `;
-        return;
-      }
-
-      liveLogsList.innerHTML = "";
-      logs.forEach((item) => {
-        const row = document.createElement("div");
-        row.className = "flex items-center justify-between gap-2 bg-white/90 px-3.5 py-2.5 rounded-2xl border border-red-100 shadow-sm";
-
-        const left = document.createElement("div");
-        left.className = "flex items-center gap-2.5 min-w-0";
-
-        const iconSpan = document.createElement("span");
-        iconSpan.className = "text-xl shrink-0";
-        iconSpan.textContent = item.emoji || "🍀";
-
-        const infoDiv = document.createElement("div");
-        infoDiv.className = "min-w-0";
-
-        const titleLine = document.createElement("div");
-        titleLine.className = "text-xs font-extrabold text-klee-brown truncate";
-        titleLine.textContent = `${item.userName} 抽到了【${item.cardName}】`;
-
-        const subLine = document.createElement("div");
-        subLine.className = "text-[11px] text-stone-400 font-bold truncate";
-        subLine.textContent = `${item.topic} · ${item.timestamp || ""}`;
-
-        infoDiv.appendChild(titleLine);
-        infoDiv.appendChild(subLine);
-        left.appendChild(iconSpan);
-        left.appendChild(infoDiv);
-
-        const badge = document.createElement("span");
-        badge.className = "shrink-0 text-[11px] font-black text-white bg-klee-red px-2.5 py-0.5 rounded-full";
-        badge.textContent = item.luck || "吉";
-
-        row.appendChild(left);
-        row.appendChild(badge);
-        liveLogsList.appendChild(row);
-      });
-    }
-
-    // 手動刷新按鈕與自動每 6 秒同步
-    document.getElementById("btnRefreshLogs").addEventListener("click", () => {
-      fetchCloudLogs();
-    });
-    fetchCloudLogs();
-    setInterval(fetchCloudLogs, 6000);
-
-    // 使用 Canvas 繪製並下載專屬運勢護身符圖卡
-    document.getElementById("btnDownloadCard").addEventListener("click", () => {
-      if (!currentCard) return;
-      const canvas = document.getElementById("talismanCanvas");
-      const ctx = canvas.getContext("2d");
-
-      // 背景漸層
-      const grad = ctx.createLinearGradient(0, 0, 0, 840);
-      grad.addColorStop(0, "#FFF6F0");
-      grad.addColorStop(1, "#FADBD8");
-      ctx.fillStyle = grad;
-      ctx.fillRect(0, 0, 600, 840);
-
-      // 外框裝飾
-      ctx.strokeStyle = "#D9534F";
-      ctx.lineWidth = 12;
-      ctx.strokeRect(24, 24, 552, 792);
-
-      ctx.strokeStyle = "#F5C26B";
-      ctx.lineWidth = 4;
-      ctx.strokeRect(40, 40, 520, 760);
-
-      // 標題
-      ctx.fillStyle = "#D9534F";
-      ctx.font = "bold 30px 'Noto Sans TC', sans-serif";
-      ctx.textAlign = "center";
-      ctx.fillText("🍀 可莉の星落湖塔羅護身符 🍀", 300, 105);
-
-      // 占卜對象與主題
-      ctx.fillStyle = "#5D4037";
-      ctx.font = "bold 22px 'Noto Sans TC', sans-serif";
-      ctx.fillText(`占卜者：${currentUserName} ｜ ${selectedTopic}`, 300, 155);
-
-      // 中央卡牌白底框
-      ctx.fillStyle = "#FFFFFF";
-      ctx.beginPath();
-      ctx.roundRect(130, 190, 340, 320, 28);
-      ctx.fill();
-      ctx.strokeStyle = "#D9534F";
-      ctx.lineWidth = 6;
-      ctx.stroke();
-
-      // 卡牌編號與 Emoji
-      ctx.fillStyle = "#D9534F";
-      ctx.font = "bold 20px sans-serif";
-      ctx.fillText(currentCard.num, 300, 240);
-
-      ctx.font = "110px sans-serif";
-      ctx.fillText(currentCard.emoji, 300, 375);
-
-      ctx.fillStyle = "#5D4037";
-      ctx.font = "bold 34px 'Noto Sans TC', sans-serif";
-      ctx.fillText(`${currentCard.name}（${currentCard.luck}）`, 300, 455);
-
-      // 籤詩自動換行繪製
-      ctx.fillStyle = "#5D4037";
-      ctx.font = "bold 21px 'Noto Sans TC', sans-serif";
-      const text = currentCard.advice;
-      const maxWidth = 460;
-      let line = "";
-      let y = 570;
-      for (let i = 0; i < text.length; i++) {
-        const testLine = line + text[i];
-        if (ctx.measureText(testLine).width > maxWidth && i > 0) {
-          ctx.fillText(line, 300, y);
-          line = text[i];
-          y += 36;
-        } else {
-          line = testLine;
+        if (mode === "p2p" && conn && conn.open) {
+          syncCounter++;
+          if (syncCounter % 2 === 0) conn.send({ type: "pos", x: playerPos.x, y: playerPos.y, z: playerPos.z, yaw: yaw });
         }
       }
-      ctx.fillText(line, 300, y);
 
-      // 幸運物與底部簽名
-      ctx.fillStyle = "#D9534F";
-      ctx.font = "bold 20px 'Noto Sans TC', sans-serif";
-      ctx.fillText(`🎒 ${currentCard.luckyItem}   🎨 ${currentCard.luckyColor}`, 300, 725);
+      for (let i = bullets.length - 1; i >= 0; i--) {
+        const b = bullets[i];
+        b.mesh.position.add(b.vel); b.life--;
+        let hit = b.mesh.position.y <= 0.05 || hitsAnyPlatform(b.mesh.position, 0.15);
 
-      ctx.fillStyle = "#8D6E63";
-      ctx.font = "16px 'Noto Sans TC', sans-serif";
-      ctx.fillText("西風騎士團・火花騎士可莉 認證發放 💣", 300, 775);
+        if (!hit) {
+          for (const br of barrels) {
+            if (br.active && b.mesh.position.distanceTo(br.mesh.position) < 0.95) {
+              br.active = false; br.mesh.visible = false; hit = true;
+              spawnExplosion(br.mesh.position, 0xf08a7e, 24);
+              if (enemyGroup.position.distanceTo(br.mesh.position) < 6) damageEnemy(35);
+              break;
+            }
+          }
+        }
+        if (!hit && !isCountingDown && b.owner === "player" && isGameActive) {
+          const enemyCenter = new THREE.Vector3(enemyGroup.position.x, enemyGroup.position.y + 1.25, enemyGroup.position.z);
+          if (b.mesh.position.distanceTo(enemyCenter) < 1.2) {
+            hit = true; damageEnemy(15);
+            if (mode === "p2p" && conn && conn.open) conn.send({ type: "hit" });
+          }
+        }
+        if (!hit && !isCountingDown && b.owner === "enemy" && mode === "ai" && isGameActive) {
+          if (b.mesh.position.distanceTo(playerPos) < 1.2) { hit = true; damagePlayer(10); }
+        }
+        if (hit || b.life <= 0) {
+          spawnExplosion(b.mesh.position, b.owner === "player" ? 0xffe484 : 0x7dbde8, 8);
+          scene.remove(b.mesh); bullets.splice(i, 1);
+        }
+      }
 
-      // 觸發下載
-      const link = document.createElement("a");
-      link.download = `可莉塔羅運勢_${currentUserName}.png`;
-      link.href = canvas.toDataURL("image/png");
-      link.click();
-    });
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i];
+        p.mesh.position.add(p.vel); p.vel.y -= 0.012; p.life--;
+        p.mesh.scale.multiplyScalar(0.92);
+        if (p.life <= 0) { scene.remove(p.mesh); particles.splice(i, 1); }
+      }
 
-    // 重新占卜
-    document.getElementById("btnReset").addEventListener("click", () => {
-      stepResult.classList.add("hidden");
-      stepSetup.classList.remove("hidden");
-      kleeSpeech.textContent = "✨「嗒嗒嗒～還想再算一題嗎？可莉隨時奉陪喔！」✨";
-    });
+      renderer.render(scene, camera);
+    }
+
+    animate();
   </script>
 </body>
 </html>
